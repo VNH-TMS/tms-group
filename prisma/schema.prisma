@@ -1,0 +1,57 @@
+// ============================================================
+// TMS Group Service - Prisma Schema
+// Database: tms_group_db (PostgreSQL 16)
+// Description: Groups and membership management
+// ============================================================
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+/// Groups table - work groups with owner (leader) and staff members
+/// owner_id is a logical FK to tms-user service (validated via API)
+model Group {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @db.VarChar(255)
+  description String?
+  ownerId     String    @map("owner_id") @db.Uuid
+
+  // Timestamps
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at") // Soft delete
+
+  // Relations
+  members GroupMember[]
+
+  @@index([ownerId], map: "idx_groups_owner_id")
+  @@index([createdAt(sort: Desc)], map: "idx_groups_created_at")
+  @@index([deletedAt], map: "idx_groups_deleted_at")
+  @@map("groups")
+}
+
+/// Group members - tracks who belongs to which group with role
+/// userId is a logical FK to tms-user service (validated via API)
+model GroupMember {
+  id       String    @id @default(uuid()) @db.Uuid
+  groupId  String    @map("group_id") @db.Uuid
+  userId   String    @map("user_id") @db.Uuid
+  role     String    @default("staff") @db.VarChar(50) // 'owner' | 'staff'
+  joinedAt DateTime  @default(now()) @map("joined_at")
+  leftAt   DateTime? @map("left_at") // NULL = active, timestamp = left/removed
+
+  // Relations
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId], map: "uq_group_members_group_user")
+  @@index([groupId], map: "idx_group_members_group_id")
+  @@index([userId], map: "idx_group_members_user_id")
+  @@index([role], map: "idx_group_members_role")
+  @@index([leftAt], map: "idx_group_members_left_at")
+  @@map("group_members")
+}
