@@ -140,6 +140,20 @@ export class GroupController {
     return this.groupService.addMember(userId, id, dto);
   }
 
+  @Post(':id/join')
+  @ApiOperation({ summary: 'Tham gia nhóm (self-join qua invite link)' })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 201, description: 'Đã tham gia nhóm' })
+  @ApiResponse({ status: 409, description: 'Đã là thành viên' })
+  @ApiResponse({ status: 404, description: 'Nhóm không tồn tại' })
+  async joinGroup(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    return this.groupService.joinGroup(userId, id);
+  }
+
   @Delete(':id/members/:userId')
   @ApiOperation({
     summary: 'Xóa thành viên khỏi nhóm (owner xóa staff, hoặc staff tự rời)',

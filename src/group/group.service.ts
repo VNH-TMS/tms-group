@@ -325,4 +325,55 @@ export class GroupService {
 
     return group;
   }
+
+  /**
+   * Self-join: user tự tham gia nhóm (qua invite link)
+   * Không cần owner approve
+   */
+  async joinGroup(userId: string, groupId: string) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+    });
+
+    if (!group || group.deletedAt !== null) {
+      throw new NotFoundException('Nhóm không tồn tại hoặc đã bị xóa');
+    }
+
+    // Check if already a member
+    const existing = await this.prisma.groupMember.findUnique({
+      where: {
+        groupId_userId: { groupId, userId },
+      },
+    });
+
+    if (existing && existing.leftAt === null) {
+      throw new ConflictException('Bạn đã là thành viên của nhóm này');
+    }
+
+    // Re-activate if previously left
+    if (existing && existing.leftAt !== null) {
+      await this.prisma.groupMember.update({
+        where: { id: existing.id },
+        data: { leftAt: null, role: 'staff' },
+      });
+      return {
+        message: 'Bạn đã tham gia lại nhóm thành công',
+        groupName: group.name,
+      };
+    }
+
+    // New member
+    await this.prisma.groupMember.create({
+      data: {
+        groupId,
+        userId,
+        role: 'staff',
+      },
+    });
+
+    return {
+      message: 'Bạn đã tham gia nhóm thành công',
+      groupName: group.name,
+    };
+  }
 }
