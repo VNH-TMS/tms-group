@@ -41,6 +41,7 @@ model GroupMember {
   id       String    @id @default(uuid()) @db.Uuid
   groupId  String    @map("group_id") @db.Uuid
   userId   String    @map("user_id") @db.Uuid
+  username String?   @db.VarChar(255) // Keycloak username (cached for display)
   role     String    @default("staff") @db.VarChar(50) // 'owner' | 'staff'
   joinedAt DateTime  @default(now()) @map("joined_at")
   leftAt   DateTime? @map("left_at") // NULL = active, timestamp = left/removed

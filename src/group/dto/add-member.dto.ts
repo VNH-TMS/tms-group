@@ -1,5 +1,5 @@
-import { IsString, IsNotEmpty, IsUUID } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty, IsUUID, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class AddMemberDto {
   @ApiProperty({
@@ -10,4 +10,12 @@ export class AddMemberDto {
   @IsNotEmpty({ message: 'userId không được để trống' })
   @IsUUID('4', { message: 'userId phải là UUID hợp lệ' })
   userId!: string;
+
+  @ApiPropertyOptional({
+    description: 'Username (Keycloak) - cached for display',
+    example: 'nguyenvana',
+  })
+  @IsOptional()
+  @IsString()
+  username?: string;
 }

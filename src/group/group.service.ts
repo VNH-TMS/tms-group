@@ -19,7 +19,7 @@ export class GroupService {
   /**
    * Tạo nhóm mới + tự động thêm người tạo là owner
    */
-  async createGroup(userId: string, dto: CreateGroupDto) {
+  async createGroup(userId: string, dto: CreateGroupDto, username?: string) {
     // Use transaction: create group + add creator as owner member
     return this.prisma.client.$transaction(async (tx) => {
       const group = await tx.group.create({
@@ -35,6 +35,7 @@ export class GroupService {
         data: {
           groupId: group.id,
           userId: userId,
+          username: username ?? null,
           role: 'owner',
         },
       });
@@ -44,6 +45,7 @@ export class GroupService {
         members: [
           {
             userId,
+            username: username ?? null,
             role: 'owner',
             joinedAt: group.createdAt,
           },
@@ -204,6 +206,7 @@ export class GroupService {
           leftAt: null,
           role: 'staff',
           joinedAt: new Date(),
+          username: dto.username ?? previousMember.username,
         },
       });
     }
@@ -213,6 +216,7 @@ export class GroupService {
       data: {
         groupId,
         userId: dto.userId,
+        username: dto.username ?? null,
         role: 'staff',
       },
     });
@@ -293,6 +297,7 @@ export class GroupService {
       select: {
         id: true,
         userId: true,
+        username: true,
         role: true,
         joinedAt: true,
       },
@@ -330,7 +335,7 @@ export class GroupService {
    * Self-join: user tự tham gia nhóm (qua invite link)
    * Không cần owner approve
    */
-  async joinGroup(userId: string, groupId: string) {
+  async joinGroup(userId: string, groupId: string, username?: string) {
     const group = await this.prisma.group.findUnique({
       where: { id: groupId },
     });
@@ -354,7 +359,7 @@ export class GroupService {
     if (existing && existing.leftAt !== null) {
       await this.prisma.groupMember.update({
         where: { id: existing.id },
-        data: { leftAt: null, role: 'staff' },
+        data: { leftAt: null, role: 'staff', username: username ?? existing.username },
       });
       return {
         message: 'Bạn đã tham gia lại nhóm thành công',
@@ -367,6 +372,7 @@ export class GroupService {
       data: {
         groupId,
         userId,
+        username: username ?? null,
         role: 'staff',
       },
     });

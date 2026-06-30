@@ -53,10 +53,11 @@ export class GroupController {
   @ApiResponse({ status: 400, description: 'Dữ liệu không hợp lệ' })
   async create(
     @Headers('x-user-id') userIdHeader: string | undefined,
+    @Headers('x-user-name') userNameHeader: string | undefined,
     @Body() dto: CreateGroupDto,
   ) {
     const userId = this.getUserId(userIdHeader);
-    return this.groupService.createGroup(userId, dto);
+    return this.groupService.createGroup(userId, dto, userNameHeader);
   }
 
   @Get()
@@ -148,10 +149,11 @@ export class GroupController {
   @ApiResponse({ status: 404, description: 'Nhóm không tồn tại' })
   async joinGroup(
     @Headers('x-user-id') userIdHeader: string | undefined,
+    @Headers('x-user-name') userNameHeader: string | undefined,
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     const userId = this.getUserId(userIdHeader);
-    return this.groupService.joinGroup(userId, id);
+    return this.groupService.joinGroup(userId, id, userNameHeader);
   }
 
   @Delete(':id/members/:userId')
