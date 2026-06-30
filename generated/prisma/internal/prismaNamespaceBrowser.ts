@@ -88,6 +88,7 @@ export const GroupMemberScalarFieldEnum = {
   id: 'id',
   groupId: 'groupId',
   userId: 'userId',
+  username: 'username',
   role: 'role',
   joinedAt: 'joinedAt',
   leftAt: 'leftAt'

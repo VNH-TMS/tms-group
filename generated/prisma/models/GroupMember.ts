@@ -29,6 +29,7 @@ export type GroupMemberMinAggregateOutputType = {
   id: string | null
   groupId: string | null
   userId: string | null
+  username: string | null
   role: string | null
   joinedAt: Date | null
   leftAt: Date | null
@@ -38,6 +39,7 @@ export type GroupMemberMaxAggregateOutputType = {
   id: string | null
   groupId: string | null
   userId: string | null
+  username: string | null
   role: string | null
   joinedAt: Date | null
   leftAt: Date | null
@@ -47,6 +49,7 @@ export type GroupMemberCountAggregateOutputType = {
   id: number
   groupId: number
   userId: number
+  username: number
   role: number
   joinedAt: number
   leftAt: number
@@ -58,6 +61,7 @@ export type GroupMemberMinAggregateInputType = {
   id?: true
   groupId?: true
   userId?: true
+  username?: true
   role?: true
   joinedAt?: true
   leftAt?: true
@@ -67,6 +71,7 @@ export type GroupMemberMaxAggregateInputType = {
   id?: true
   groupId?: true
   userId?: true
+  username?: true
   role?: true
   joinedAt?: true
   leftAt?: true
@@ -76,6 +81,7 @@ export type GroupMemberCountAggregateInputType = {
   id?: true
   groupId?: true
   userId?: true
+  username?: true
   role?: true
   joinedAt?: true
   leftAt?: true
@@ -158,6 +164,7 @@ export type GroupMemberGroupByOutputType = {
   id: string
   groupId: string
   userId: string
+  username: string | null
   role: string
   joinedAt: Date
   leftAt: Date | null
@@ -188,6 +195,7 @@ export type GroupMemberWhereInput = {
   id?: Prisma.UuidFilter<"GroupMember"> | string
   groupId?: Prisma.UuidFilter<"GroupMember"> | string
   userId?: Prisma.UuidFilter<"GroupMember"> | string
+  username?: Prisma.StringNullableFilter<"GroupMember"> | string | null
   role?: Prisma.StringFilter<"GroupMember"> | string
   joinedAt?: Prisma.DateTimeFilter<"GroupMember"> | Date | string
   leftAt?: Prisma.DateTimeNullableFilter<"GroupMember"> | Date | string | null
@@ -198,6 +206,7 @@ export type GroupMemberOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   leftAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -212,6 +221,7 @@ export type GroupMemberWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.GroupMemberWhereInput | Prisma.GroupMemberWhereInput[]
   groupId?: Prisma.UuidFilter<"GroupMember"> | string
   userId?: Prisma.UuidFilter<"GroupMember"> | string
+  username?: Prisma.StringNullableFilter<"GroupMember"> | string | null
   role?: Prisma.StringFilter<"GroupMember"> | string
   joinedAt?: Prisma.DateTimeFilter<"GroupMember"> | Date | string
   leftAt?: Prisma.DateTimeNullableFilter<"GroupMember"> | Date | string | null
@@ -222,6 +232,7 @@ export type GroupMemberOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   leftAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -237,6 +248,7 @@ export type GroupMemberScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"GroupMember"> | string
   groupId?: Prisma.UuidWithAggregatesFilter<"GroupMember"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"GroupMember"> | string
+  username?: Prisma.StringNullableWithAggregatesFilter<"GroupMember"> | string | null
   role?: Prisma.StringWithAggregatesFilter<"GroupMember"> | string
   joinedAt?: Prisma.DateTimeWithAggregatesFilter<"GroupMember"> | Date | string
   leftAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GroupMember"> | Date | string | null
@@ -245,6 +257,7 @@ export type GroupMemberScalarWhereWithAggregatesInput = {
 export type GroupMemberCreateInput = {
   id?: string
   userId: string
+  username?: string | null
   role?: string
   joinedAt?: Date | string
   leftAt?: Date | string | null
@@ -255,6 +268,7 @@ export type GroupMemberUncheckedCreateInput = {
   id?: string
   groupId: string
   userId: string
+  username?: string | null
   role?: string
   joinedAt?: Date | string
   leftAt?: Date | string | null
@@ -263,6 +277,7 @@ export type GroupMemberUncheckedCreateInput = {
 export type GroupMemberUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leftAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -273,6 +288,7 @@ export type GroupMemberUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leftAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -282,6 +298,7 @@ export type GroupMemberCreateManyInput = {
   id?: string
   groupId: string
   userId: string
+  username?: string | null
   role?: string
   joinedAt?: Date | string
   leftAt?: Date | string | null
@@ -290,6 +307,7 @@ export type GroupMemberCreateManyInput = {
 export type GroupMemberUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leftAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -299,6 +317,7 @@ export type GroupMemberUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leftAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -323,6 +342,7 @@ export type GroupMemberCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   leftAt?: Prisma.SortOrder
@@ -332,6 +352,7 @@ export type GroupMemberMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   leftAt?: Prisma.SortOrder
@@ -341,6 +362,7 @@ export type GroupMemberMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   leftAt?: Prisma.SortOrder
@@ -391,6 +413,7 @@ export type GroupMemberUncheckedUpdateManyWithoutGroupNestedInput = {
 export type GroupMemberCreateWithoutGroupInput = {
   id?: string
   userId: string
+  username?: string | null
   role?: string
   joinedAt?: Date | string
   leftAt?: Date | string | null
@@ -399,6 +422,7 @@ export type GroupMemberCreateWithoutGroupInput = {
 export type GroupMemberUncheckedCreateWithoutGroupInput = {
   id?: string
   userId: string
+  username?: string | null
   role?: string
   joinedAt?: Date | string
   leftAt?: Date | string | null
@@ -437,6 +461,7 @@ export type GroupMemberScalarWhereInput = {
   id?: Prisma.UuidFilter<"GroupMember"> | string
   groupId?: Prisma.UuidFilter<"GroupMember"> | string
   userId?: Prisma.UuidFilter<"GroupMember"> | string
+  username?: Prisma.StringNullableFilter<"GroupMember"> | string | null
   role?: Prisma.StringFilter<"GroupMember"> | string
   joinedAt?: Prisma.DateTimeFilter<"GroupMember"> | Date | string
   leftAt?: Prisma.DateTimeNullableFilter<"GroupMember"> | Date | string | null
@@ -445,6 +470,7 @@ export type GroupMemberScalarWhereInput = {
 export type GroupMemberCreateManyGroupInput = {
   id?: string
   userId: string
+  username?: string | null
   role?: string
   joinedAt?: Date | string
   leftAt?: Date | string | null
@@ -453,6 +479,7 @@ export type GroupMemberCreateManyGroupInput = {
 export type GroupMemberUpdateWithoutGroupInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leftAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -461,6 +488,7 @@ export type GroupMemberUpdateWithoutGroupInput = {
 export type GroupMemberUncheckedUpdateWithoutGroupInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leftAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -469,6 +497,7 @@ export type GroupMemberUncheckedUpdateWithoutGroupInput = {
 export type GroupMemberUncheckedUpdateManyWithoutGroupInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leftAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -480,6 +509,7 @@ export type GroupMemberSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   groupId?: boolean
   userId?: boolean
+  username?: boolean
   role?: boolean
   joinedAt?: boolean
   leftAt?: boolean
@@ -490,6 +520,7 @@ export type GroupMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   groupId?: boolean
   userId?: boolean
+  username?: boolean
   role?: boolean
   joinedAt?: boolean
   leftAt?: boolean
@@ -500,6 +531,7 @@ export type GroupMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   groupId?: boolean
   userId?: boolean
+  username?: boolean
   role?: boolean
   joinedAt?: boolean
   leftAt?: boolean
@@ -510,12 +542,13 @@ export type GroupMemberSelectScalar = {
   id?: boolean
   groupId?: boolean
   userId?: boolean
+  username?: boolean
   role?: boolean
   joinedAt?: boolean
   leftAt?: boolean
 }
 
-export type GroupMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "userId" | "role" | "joinedAt" | "leftAt", ExtArgs["result"]["groupMember"]>
+export type GroupMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "userId" | "username" | "role" | "joinedAt" | "leftAt", ExtArgs["result"]["groupMember"]>
 export type GroupMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupDefaultArgs<ExtArgs>
 }
@@ -535,6 +568,7 @@ export type $GroupMemberPayload<ExtArgs extends runtime.Types.Extensions.Interna
     id: string
     groupId: string
     userId: string
+    username: string | null
     role: string
     joinedAt: Date
     leftAt: Date | null
@@ -965,6 +999,7 @@ export interface GroupMemberFieldRefs {
   readonly id: Prisma.FieldRef<"GroupMember", 'String'>
   readonly groupId: Prisma.FieldRef<"GroupMember", 'String'>
   readonly userId: Prisma.FieldRef<"GroupMember", 'String'>
+  readonly username: Prisma.FieldRef<"GroupMember", 'String'>
   readonly role: Prisma.FieldRef<"GroupMember", 'String'>
   readonly joinedAt: Prisma.FieldRef<"GroupMember", 'DateTime'>
   readonly leftAt: Prisma.FieldRef<"GroupMember", 'DateTime'>
