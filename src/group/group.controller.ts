@@ -57,6 +57,9 @@ export class GroupController {
     @Body() dto: CreateGroupDto,
   ) {
     const userId = this.getUserId(userIdHeader);
+    if (!userNameHeader) {
+      throw new BadRequestException('Header x-user-name is required.');
+    }
     return this.groupService.createGroup(userId, dto, userNameHeader);
   }
 
@@ -153,6 +156,9 @@ export class GroupController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     const userId = this.getUserId(userIdHeader);
+    if (!userNameHeader) {
+      throw new BadRequestException('Header x-user-name is required.');
+    }
     return this.groupService.joinGroup(userId, id, userNameHeader);
   }
 

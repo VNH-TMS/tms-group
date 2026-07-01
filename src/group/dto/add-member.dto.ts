@@ -15,7 +15,7 @@ export class AddMemberDto {
     description: 'Username (Keycloak) - cached for display',
     example: 'nguyenvana',
   })
-  @IsOptional()
   @IsString()
-  username?: string;
+  @IsNotEmpty({ message: 'username không được để trống' })
+  username!: string;
 }
