@@ -125,10 +125,15 @@ export class GroupService {
       throw new ForbiddenException('Bạn không phải thành viên của nhóm này');
     }
 
+    // Find owner's username from members list
+    const ownerUsername =
+      group.members.find((m) => m.userId === group.ownerId)?.username ?? null;
+
     return {
       ...group,
       myRole: membership.role,
       memberCount: group.members.length,
+      ownerUsername,
     };
   }
 
