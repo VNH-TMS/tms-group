@@ -290,6 +290,31 @@ export class GroupService {
   }
 
   /**
+   * Tạo link mời vào nhóm (chỉ owner)
+   */
+  async generateInviteLink(userId: string, groupId: string) {
+    await this.validateOwner(userId, groupId);
+
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+      select: { id: true, name: true },
+    });
+
+    if (!group) {
+      throw new NotFoundException('Nhóm không tồn tại');
+    }
+
+    const inviteLink = `/dashboard/groups/${groupId}/join`;
+    
+    return {
+      groupId: group.id,
+      groupName: group.name,
+      inviteLink,
+      message: 'Link mời đã được tạo',
+    };
+  }
+
+  /**
    * Lấy danh sách thành viên đang active của nhóm (phải là member)
    */
   async findMembers(userId: string, groupId: string) {

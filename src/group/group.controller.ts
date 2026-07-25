@@ -144,6 +144,20 @@ export class GroupController {
     return this.groupService.addMember(userId, id, dto);
   }
 
+  @Post(':id/invite')
+  @ApiOperation({ summary: 'Tạo link mời vào nhóm (chỉ owner)' })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 200, description: 'Link mời đã tạo' })
+  @ApiResponse({ status: 403, description: 'Không phải owner' })
+  @ApiResponse({ status: 404, description: 'Nhóm không tồn tại' })
+  async generateInviteLink(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    return this.groupService.generateInviteLink(userId, id);
+  }
+
   @Post(':id/join')
   @ApiOperation({ summary: 'Tham gia nhóm (self-join qua invite link)' })
   @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
