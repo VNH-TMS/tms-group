@@ -385,7 +385,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Group: 'Group',
-  GroupMember: 'GroupMember'
+  GroupMember: 'GroupMember',
+  GroupInvitation: 'GroupInvitation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -401,7 +402,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "group" | "groupMember"
+    modelProps: "group" | "groupMember" | "groupInvitation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -553,6 +554,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GroupInvitation: {
+      payload: Prisma.$GroupInvitationPayload<ExtArgs>
+      fields: Prisma.GroupInvitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GroupInvitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GroupInvitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>
+        }
+        findFirst: {
+          args: Prisma.GroupInvitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GroupInvitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>
+        }
+        findMany: {
+          args: Prisma.GroupInvitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>[]
+        }
+        create: {
+          args: Prisma.GroupInvitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>
+        }
+        createMany: {
+          args: Prisma.GroupInvitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GroupInvitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>[]
+        }
+        delete: {
+          args: Prisma.GroupInvitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>
+        }
+        update: {
+          args: Prisma.GroupInvitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.GroupInvitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GroupInvitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GroupInvitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.GroupInvitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GroupInvitationPayload>
+        }
+        aggregate: {
+          args: Prisma.GroupInvitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGroupInvitation>
+        }
+        groupBy: {
+          args: Prisma.GroupInvitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GroupInvitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GroupInvitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GroupInvitationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -616,6 +691,24 @@ export const GroupMemberScalarFieldEnum = {
 } as const
 
 export type GroupMemberScalarFieldEnum = (typeof GroupMemberScalarFieldEnum)[keyof typeof GroupMemberScalarFieldEnum]
+
+
+export const GroupInvitationScalarFieldEnum = {
+  id: 'id',
+  groupId: 'groupId',
+  groupName: 'groupName',
+  inviterId: 'inviterId',
+  inviterName: 'inviterName',
+  inviteeId: 'inviteeId',
+  inviteeName: 'inviteeName',
+  status: 'status',
+  message: 'message',
+  createdAt: 'createdAt',
+  respondedAt: 'respondedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type GroupInvitationScalarFieldEnum = (typeof GroupInvitationScalarFieldEnum)[keyof typeof GroupInvitationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -801,6 +894,7 @@ export type PrismaClientOptions = ({
 export type GlobalOmitConfig = {
   group?: Prisma.GroupOmit
   groupMember?: Prisma.GroupMemberOmit
+  groupInvitation?: Prisma.GroupInvitationOmit
 }
 
 /* Types for Logging */

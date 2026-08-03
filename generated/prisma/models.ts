@@ -10,4 +10,5 @@
  */
 export type * from './models/Group.js'
 export type * from './models/GroupMember.js'
+export type * from './models/GroupInvitation.js'
 export type * from './commonInputTypes.js'

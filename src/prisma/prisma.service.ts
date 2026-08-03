@@ -33,4 +33,13 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get groupMember() {
     return this.client.groupMember;
   }
+
+  get groupInvitation() {
+    return this.client.groupInvitation;
+  }
+
+  // For transaction support
+  get $transaction() {
+    return this.client.$transaction.bind(this.client);
+  }
 }

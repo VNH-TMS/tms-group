@@ -29,3 +29,9 @@ export type Group = Prisma.GroupModel
  * userId is a logical FK to tms-user service (validated via API)
  */
 export type GroupMember = Prisma.GroupMemberModel
+/**
+ * Model GroupInvitation
+ * Group invitations - tracks pending/accepted/rejected invitations
+ * inviterId, inviteeId are logical FKs to tms-user service
+ */
+export type GroupInvitation = Prisma.GroupInvitationModel
