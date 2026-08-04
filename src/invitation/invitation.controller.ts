@@ -38,6 +38,14 @@ export class InvitationController {
     const userId = req.user?.sub || req.user?.id;
     const username = req.user?.preferred_username || req.user?.username;
 
+    if (!userId) {
+      throw new Error('User ID not found in request. Please ensure authentication is working correctly.');
+    }
+
+    if (!username) {
+      throw new Error('Username not found in request. Please ensure authentication is working correctly.');
+    }
+
     const invitation = await this.invitationService.createInvitation(
       groupId,
       userId,
