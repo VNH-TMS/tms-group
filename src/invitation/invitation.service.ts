@@ -27,21 +27,11 @@ export class InvitationService {
       throw new NotFoundException('Group not found');
     }
 
-    // 2. Check if user has permission to send invitations (owner or leader)
-    const hasPermission =
-      group.ownerId === inviterId ||
-      (await this.prisma.groupMember.findFirst({
-        where: {
-          groupId,
-          userId: inviterId,
-          role: 'LEADER',
-          leftAt: null,
-        },
-      }));
-
-    if (!hasPermission) {
+    // 2. Check if user is the group owner
+    // Note: Owner is not automatically added as a group_member, so we only check ownerId
+    if (group.ownerId !== inviterId) {
       throw new ForbiddenException(
-        'Only group owner or leaders can send invitations',
+        'Only group owner can send invitations',
       );
     }
 
