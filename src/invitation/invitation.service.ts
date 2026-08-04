@@ -27,11 +27,27 @@ export class InvitationService {
       throw new NotFoundException('Group not found');
     }
 
-    // 2. Check if user is the group owner
-    // Note: Owner is not automatically added as a group_member, so we only check ownerId
-    if (group.ownerId !== inviterId) {
+    // 2. Check if user is the group owner OR has owner role in group_members
+    // Primary check: direct owner ID match
+    const isGroupOwner = group.ownerId === inviterId;
+    
+    // Fallback check: check if user has 'owner' role in group_members table
+    // This handles cases where JWT user ID might not match exactly with stored ownerId
+    let ownerMember = null;
+    if (!isGroupOwner) {
+      ownerMember = await this.prisma.groupMember.findFirst({
+        where: {
+          groupId,
+          userId: inviterId,
+          role: 'owner',
+          leftAt: null,
+        },
+      });
+    }
+
+    if (!isGroupOwner && !ownerMember) {
       throw new ForbiddenException(
-        'Only group owner can send invitations',
+        `Only group owner can send invitations. Group: ${group.name} (${groupId}), Owner ID: ${group.ownerId}, Your ID: ${inviterId}`,
       );
     }
 
