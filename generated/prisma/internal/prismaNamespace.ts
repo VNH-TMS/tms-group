@@ -672,6 +672,9 @@ export const GroupScalarFieldEnum = {
   name: 'name',
   description: 'description',
   ownerId: 'ownerId',
+  inviteLinkEnabled: 'inviteLinkEnabled',
+  inviteLinkToken: 'inviteLinkToken',
+  inviteLinkUpdatedAt: 'inviteLinkUpdatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -703,6 +706,10 @@ export const GroupInvitationScalarFieldEnum = {
   inviteeName: 'inviteeName',
   status: 'status',
   message: 'message',
+  invitationType: 'invitationType',
+  requiresApproval: 'requiresApproval',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
   createdAt: 'createdAt',
   respondedAt: 'respondedAt',
   expiresAt: 'expiresAt'
@@ -752,6 +759,13 @@ export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
  * Reference to a field of type 'String[]'
  */
 export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 

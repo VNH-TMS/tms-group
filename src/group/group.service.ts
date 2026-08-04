@@ -5,6 +5,7 @@
   BadRequestException,
   ConflictException,
 } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/index.js';
 
@@ -678,7 +679,6 @@ export class GroupService {
    * Generate cryptographically secure random token
    */
   private generateSecureToken(): string {
-    const randomBytes = require('crypto').randomBytes(32);
-    return randomBytes.toString('hex');
+    return randomBytes(32).toString('hex');
   }
 }

@@ -77,6 +77,9 @@ export const GroupScalarFieldEnum = {
   name: 'name',
   description: 'description',
   ownerId: 'ownerId',
+  inviteLinkEnabled: 'inviteLinkEnabled',
+  inviteLinkToken: 'inviteLinkToken',
+  inviteLinkUpdatedAt: 'inviteLinkUpdatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -108,6 +111,10 @@ export const GroupInvitationScalarFieldEnum = {
   inviteeName: 'inviteeName',
   status: 'status',
   message: 'message',
+  invitationType: 'invitationType',
+  requiresApproval: 'requiresApproval',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
   createdAt: 'createdAt',
   respondedAt: 'respondedAt',
   expiresAt: 'expiresAt'

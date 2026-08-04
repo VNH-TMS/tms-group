@@ -30,6 +30,9 @@ export type GroupMinAggregateOutputType = {
   name: string | null
   description: string | null
   ownerId: string | null
+  inviteLinkEnabled: boolean | null
+  inviteLinkToken: string | null
+  inviteLinkUpdatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -40,6 +43,9 @@ export type GroupMaxAggregateOutputType = {
   name: string | null
   description: string | null
   ownerId: string | null
+  inviteLinkEnabled: boolean | null
+  inviteLinkToken: string | null
+  inviteLinkUpdatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -50,6 +56,9 @@ export type GroupCountAggregateOutputType = {
   name: number
   description: number
   ownerId: number
+  inviteLinkEnabled: number
+  inviteLinkToken: number
+  inviteLinkUpdatedAt: number
   createdAt: number
   updatedAt: number
   deletedAt: number
@@ -62,6 +71,9 @@ export type GroupMinAggregateInputType = {
   name?: true
   description?: true
   ownerId?: true
+  inviteLinkEnabled?: true
+  inviteLinkToken?: true
+  inviteLinkUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -72,6 +84,9 @@ export type GroupMaxAggregateInputType = {
   name?: true
   description?: true
   ownerId?: true
+  inviteLinkEnabled?: true
+  inviteLinkToken?: true
+  inviteLinkUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -82,6 +97,9 @@ export type GroupCountAggregateInputType = {
   name?: true
   description?: true
   ownerId?: true
+  inviteLinkEnabled?: true
+  inviteLinkToken?: true
+  inviteLinkUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -165,6 +183,9 @@ export type GroupGroupByOutputType = {
   name: string
   description: string | null
   ownerId: string
+  inviteLinkEnabled: boolean
+  inviteLinkToken: string | null
+  inviteLinkUpdatedAt: Date | null
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
@@ -196,6 +217,9 @@ export type GroupWhereInput = {
   name?: Prisma.StringFilter<"Group"> | string
   description?: Prisma.StringNullableFilter<"Group"> | string | null
   ownerId?: Prisma.UuidFilter<"Group"> | string
+  inviteLinkEnabled?: Prisma.BoolFilter<"Group"> | boolean
+  inviteLinkToken?: Prisma.StringNullableFilter<"Group"> | string | null
+  inviteLinkUpdatedAt?: Prisma.DateTimeNullableFilter<"Group"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Group"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Group"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Group"> | Date | string | null
@@ -208,6 +232,9 @@ export type GroupOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  inviteLinkEnabled?: Prisma.SortOrder
+  inviteLinkToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  inviteLinkUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -217,24 +244,30 @@ export type GroupOrderByWithRelationInput = {
 
 export type GroupWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  inviteLinkToken?: string
   AND?: Prisma.GroupWhereInput | Prisma.GroupWhereInput[]
   OR?: Prisma.GroupWhereInput[]
   NOT?: Prisma.GroupWhereInput | Prisma.GroupWhereInput[]
   name?: Prisma.StringFilter<"Group"> | string
   description?: Prisma.StringNullableFilter<"Group"> | string | null
   ownerId?: Prisma.UuidFilter<"Group"> | string
+  inviteLinkEnabled?: Prisma.BoolFilter<"Group"> | boolean
+  inviteLinkUpdatedAt?: Prisma.DateTimeNullableFilter<"Group"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Group"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Group"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Group"> | Date | string | null
   members?: Prisma.GroupMemberListRelationFilter
   invitations?: Prisma.GroupInvitationListRelationFilter
-}, "id">
+}, "id" | "inviteLinkToken">
 
 export type GroupOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  inviteLinkEnabled?: Prisma.SortOrder
+  inviteLinkToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  inviteLinkUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -251,6 +284,9 @@ export type GroupScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Group"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Group"> | string | null
   ownerId?: Prisma.UuidWithAggregatesFilter<"Group"> | string
+  inviteLinkEnabled?: Prisma.BoolWithAggregatesFilter<"Group"> | boolean
+  inviteLinkToken?: Prisma.StringNullableWithAggregatesFilter<"Group"> | string | null
+  inviteLinkUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Group"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Group"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Group"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Group"> | Date | string | null
@@ -261,6 +297,9 @@ export type GroupCreateInput = {
   name: string
   description?: string | null
   ownerId: string
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: string | null
+  inviteLinkUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -273,6 +312,9 @@ export type GroupUncheckedCreateInput = {
   name: string
   description?: string | null
   ownerId: string
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: string | null
+  inviteLinkUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -285,6 +327,9 @@ export type GroupUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -297,6 +342,9 @@ export type GroupUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -309,6 +357,9 @@ export type GroupCreateManyInput = {
   name: string
   description?: string | null
   ownerId: string
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: string | null
+  inviteLinkUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -319,6 +370,9 @@ export type GroupUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -329,6 +383,9 @@ export type GroupUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -339,6 +396,9 @@ export type GroupCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  inviteLinkEnabled?: Prisma.SortOrder
+  inviteLinkToken?: Prisma.SortOrder
+  inviteLinkUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -349,6 +409,9 @@ export type GroupMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  inviteLinkEnabled?: Prisma.SortOrder
+  inviteLinkToken?: Prisma.SortOrder
+  inviteLinkUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -359,6 +422,9 @@ export type GroupMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  inviteLinkEnabled?: Prisma.SortOrder
+  inviteLinkToken?: Prisma.SortOrder
+  inviteLinkUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -377,12 +443,16 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
 }
 
 export type GroupCreateNestedOneWithoutMembersInput = {
@@ -418,6 +488,9 @@ export type GroupCreateWithoutMembersInput = {
   name: string
   description?: string | null
   ownerId: string
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: string | null
+  inviteLinkUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -429,6 +502,9 @@ export type GroupUncheckedCreateWithoutMembersInput = {
   name: string
   description?: string | null
   ownerId: string
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: string | null
+  inviteLinkUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -456,6 +532,9 @@ export type GroupUpdateWithoutMembersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -467,6 +546,9 @@ export type GroupUncheckedUpdateWithoutMembersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -478,6 +560,9 @@ export type GroupCreateWithoutInvitationsInput = {
   name: string
   description?: string | null
   ownerId: string
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: string | null
+  inviteLinkUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -489,6 +574,9 @@ export type GroupUncheckedCreateWithoutInvitationsInput = {
   name: string
   description?: string | null
   ownerId: string
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: string | null
+  inviteLinkUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -516,6 +604,9 @@ export type GroupUpdateWithoutInvitationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -527,6 +618,9 @@ export type GroupUncheckedUpdateWithoutInvitationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  inviteLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inviteLinkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteLinkUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -578,6 +672,9 @@ export type GroupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   name?: boolean
   description?: boolean
   ownerId?: boolean
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: boolean
+  inviteLinkUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -591,6 +688,9 @@ export type GroupSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   name?: boolean
   description?: boolean
   ownerId?: boolean
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: boolean
+  inviteLinkUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -601,6 +701,9 @@ export type GroupSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   name?: boolean
   description?: boolean
   ownerId?: boolean
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: boolean
+  inviteLinkUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -611,12 +714,15 @@ export type GroupSelectScalar = {
   name?: boolean
   description?: boolean
   ownerId?: boolean
+  inviteLinkEnabled?: boolean
+  inviteLinkToken?: boolean
+  inviteLinkUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type GroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "ownerId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["group"]>
+export type GroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "ownerId" | "inviteLinkEnabled" | "inviteLinkToken" | "inviteLinkUpdatedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["group"]>
 export type GroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | Prisma.Group$membersArgs<ExtArgs>
   invitations?: boolean | Prisma.Group$invitationsArgs<ExtArgs>
@@ -636,6 +742,9 @@ export type $GroupPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     name: string
     description: string | null
     ownerId: string
+    inviteLinkEnabled: boolean
+    inviteLinkToken: string | null
+    inviteLinkUpdatedAt: Date | null
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -1068,6 +1177,9 @@ export interface GroupFieldRefs {
   readonly name: Prisma.FieldRef<"Group", 'String'>
   readonly description: Prisma.FieldRef<"Group", 'String'>
   readonly ownerId: Prisma.FieldRef<"Group", 'String'>
+  readonly inviteLinkEnabled: Prisma.FieldRef<"Group", 'Boolean'>
+  readonly inviteLinkToken: Prisma.FieldRef<"Group", 'String'>
+  readonly inviteLinkUpdatedAt: Prisma.FieldRef<"Group", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Group", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Group", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Group", 'DateTime'>

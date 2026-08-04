@@ -35,6 +35,10 @@ export type GroupInvitationMinAggregateOutputType = {
   inviteeName: string | null
   status: string | null
   message: string | null
+  invitationType: string | null
+  requiresApproval: boolean | null
+  approvedBy: string | null
+  approvedAt: Date | null
   createdAt: Date | null
   respondedAt: Date | null
   expiresAt: Date | null
@@ -50,6 +54,10 @@ export type GroupInvitationMaxAggregateOutputType = {
   inviteeName: string | null
   status: string | null
   message: string | null
+  invitationType: string | null
+  requiresApproval: boolean | null
+  approvedBy: string | null
+  approvedAt: Date | null
   createdAt: Date | null
   respondedAt: Date | null
   expiresAt: Date | null
@@ -65,6 +73,10 @@ export type GroupInvitationCountAggregateOutputType = {
   inviteeName: number
   status: number
   message: number
+  invitationType: number
+  requiresApproval: number
+  approvedBy: number
+  approvedAt: number
   createdAt: number
   respondedAt: number
   expiresAt: number
@@ -82,6 +94,10 @@ export type GroupInvitationMinAggregateInputType = {
   inviteeName?: true
   status?: true
   message?: true
+  invitationType?: true
+  requiresApproval?: true
+  approvedBy?: true
+  approvedAt?: true
   createdAt?: true
   respondedAt?: true
   expiresAt?: true
@@ -97,6 +113,10 @@ export type GroupInvitationMaxAggregateInputType = {
   inviteeName?: true
   status?: true
   message?: true
+  invitationType?: true
+  requiresApproval?: true
+  approvedBy?: true
+  approvedAt?: true
   createdAt?: true
   respondedAt?: true
   expiresAt?: true
@@ -112,6 +132,10 @@ export type GroupInvitationCountAggregateInputType = {
   inviteeName?: true
   status?: true
   message?: true
+  invitationType?: true
+  requiresApproval?: true
+  approvedBy?: true
+  approvedAt?: true
   createdAt?: true
   respondedAt?: true
   expiresAt?: true
@@ -200,6 +224,10 @@ export type GroupInvitationGroupByOutputType = {
   inviteeName: string
   status: string
   message: string | null
+  invitationType: string
+  requiresApproval: boolean
+  approvedBy: string | null
+  approvedAt: Date | null
   createdAt: Date
   respondedAt: Date | null
   expiresAt: Date
@@ -236,6 +264,10 @@ export type GroupInvitationWhereInput = {
   inviteeName?: Prisma.StringFilter<"GroupInvitation"> | string
   status?: Prisma.StringFilter<"GroupInvitation"> | string
   message?: Prisma.StringNullableFilter<"GroupInvitation"> | string | null
+  invitationType?: Prisma.StringFilter<"GroupInvitation"> | string
+  requiresApproval?: Prisma.BoolFilter<"GroupInvitation"> | boolean
+  approvedBy?: Prisma.UuidNullableFilter<"GroupInvitation"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"GroupInvitation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GroupInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableFilter<"GroupInvitation"> | Date | string | null
   expiresAt?: Prisma.DateTimeFilter<"GroupInvitation"> | Date | string
@@ -252,6 +284,10 @@ export type GroupInvitationOrderByWithRelationInput = {
   inviteeName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitationType?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -272,6 +308,10 @@ export type GroupInvitationWhereUniqueInput = Prisma.AtLeast<{
   inviteeName?: Prisma.StringFilter<"GroupInvitation"> | string
   status?: Prisma.StringFilter<"GroupInvitation"> | string
   message?: Prisma.StringNullableFilter<"GroupInvitation"> | string | null
+  invitationType?: Prisma.StringFilter<"GroupInvitation"> | string
+  requiresApproval?: Prisma.BoolFilter<"GroupInvitation"> | boolean
+  approvedBy?: Prisma.UuidNullableFilter<"GroupInvitation"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"GroupInvitation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GroupInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableFilter<"GroupInvitation"> | Date | string | null
   expiresAt?: Prisma.DateTimeFilter<"GroupInvitation"> | Date | string
@@ -288,6 +328,10 @@ export type GroupInvitationOrderByWithAggregationInput = {
   inviteeName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitationType?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -309,6 +353,10 @@ export type GroupInvitationScalarWhereWithAggregatesInput = {
   inviteeName?: Prisma.StringWithAggregatesFilter<"GroupInvitation"> | string
   status?: Prisma.StringWithAggregatesFilter<"GroupInvitation"> | string
   message?: Prisma.StringNullableWithAggregatesFilter<"GroupInvitation"> | string | null
+  invitationType?: Prisma.StringWithAggregatesFilter<"GroupInvitation"> | string
+  requiresApproval?: Prisma.BoolWithAggregatesFilter<"GroupInvitation"> | boolean
+  approvedBy?: Prisma.UuidNullableWithAggregatesFilter<"GroupInvitation"> | string | null
+  approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GroupInvitation"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GroupInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GroupInvitation"> | Date | string | null
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"GroupInvitation"> | Date | string
@@ -323,6 +371,10 @@ export type GroupInvitationCreateInput = {
   inviteeName: string
   status?: string
   message?: string | null
+  invitationType?: string
+  requiresApproval?: boolean
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   respondedAt?: Date | string | null
   expiresAt: Date | string
@@ -339,6 +391,10 @@ export type GroupInvitationUncheckedCreateInput = {
   inviteeName: string
   status?: string
   message?: string | null
+  invitationType?: string
+  requiresApproval?: boolean
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   respondedAt?: Date | string | null
   expiresAt: Date | string
@@ -353,6 +409,10 @@ export type GroupInvitationUpdateInput = {
   inviteeName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationType?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -369,6 +429,10 @@ export type GroupInvitationUncheckedUpdateInput = {
   inviteeName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationType?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -384,6 +448,10 @@ export type GroupInvitationCreateManyInput = {
   inviteeName: string
   status?: string
   message?: string | null
+  invitationType?: string
+  requiresApproval?: boolean
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   respondedAt?: Date | string | null
   expiresAt: Date | string
@@ -398,6 +466,10 @@ export type GroupInvitationUpdateManyMutationInput = {
   inviteeName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationType?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -413,6 +485,10 @@ export type GroupInvitationUncheckedUpdateManyInput = {
   inviteeName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationType?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -444,6 +520,10 @@ export type GroupInvitationCountOrderByAggregateInput = {
   inviteeName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  invitationType?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -459,6 +539,10 @@ export type GroupInvitationMaxOrderByAggregateInput = {
   inviteeName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  invitationType?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -474,6 +558,10 @@ export type GroupInvitationMinOrderByAggregateInput = {
   inviteeName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  invitationType?: Prisma.SortOrder
+  requiresApproval?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
@@ -530,6 +618,10 @@ export type GroupInvitationCreateWithoutGroupInput = {
   inviteeName: string
   status?: string
   message?: string | null
+  invitationType?: string
+  requiresApproval?: boolean
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   respondedAt?: Date | string | null
   expiresAt: Date | string
@@ -544,6 +636,10 @@ export type GroupInvitationUncheckedCreateWithoutGroupInput = {
   inviteeName: string
   status?: string
   message?: string | null
+  invitationType?: string
+  requiresApproval?: boolean
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   respondedAt?: Date | string | null
   expiresAt: Date | string
@@ -588,6 +684,10 @@ export type GroupInvitationScalarWhereInput = {
   inviteeName?: Prisma.StringFilter<"GroupInvitation"> | string
   status?: Prisma.StringFilter<"GroupInvitation"> | string
   message?: Prisma.StringNullableFilter<"GroupInvitation"> | string | null
+  invitationType?: Prisma.StringFilter<"GroupInvitation"> | string
+  requiresApproval?: Prisma.BoolFilter<"GroupInvitation"> | boolean
+  approvedBy?: Prisma.UuidNullableFilter<"GroupInvitation"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"GroupInvitation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GroupInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableFilter<"GroupInvitation"> | Date | string | null
   expiresAt?: Prisma.DateTimeFilter<"GroupInvitation"> | Date | string
@@ -602,6 +702,10 @@ export type GroupInvitationCreateManyGroupInput = {
   inviteeName: string
   status?: string
   message?: string | null
+  invitationType?: string
+  requiresApproval?: boolean
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   respondedAt?: Date | string | null
   expiresAt: Date | string
@@ -616,6 +720,10 @@ export type GroupInvitationUpdateWithoutGroupInput = {
   inviteeName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationType?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -630,6 +738,10 @@ export type GroupInvitationUncheckedUpdateWithoutGroupInput = {
   inviteeName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationType?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -644,6 +756,10 @@ export type GroupInvitationUncheckedUpdateManyWithoutGroupInput = {
   inviteeName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitationType?: Prisma.StringFieldUpdateOperationsInput | string
+  requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -661,6 +777,10 @@ export type GroupInvitationSelect<ExtArgs extends runtime.Types.Extensions.Inter
   inviteeName?: boolean
   status?: boolean
   message?: boolean
+  invitationType?: boolean
+  requiresApproval?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   respondedAt?: boolean
   expiresAt?: boolean
@@ -677,6 +797,10 @@ export type GroupInvitationSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   inviteeName?: boolean
   status?: boolean
   message?: boolean
+  invitationType?: boolean
+  requiresApproval?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   respondedAt?: boolean
   expiresAt?: boolean
@@ -693,6 +817,10 @@ export type GroupInvitationSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   inviteeName?: boolean
   status?: boolean
   message?: boolean
+  invitationType?: boolean
+  requiresApproval?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   respondedAt?: boolean
   expiresAt?: boolean
@@ -709,12 +837,16 @@ export type GroupInvitationSelectScalar = {
   inviteeName?: boolean
   status?: boolean
   message?: boolean
+  invitationType?: boolean
+  requiresApproval?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   respondedAt?: boolean
   expiresAt?: boolean
 }
 
-export type GroupInvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "groupName" | "inviterId" | "inviterName" | "inviteeId" | "inviteeName" | "status" | "message" | "createdAt" | "respondedAt" | "expiresAt", ExtArgs["result"]["groupInvitation"]>
+export type GroupInvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "groupName" | "inviterId" | "inviterName" | "inviteeId" | "inviteeName" | "status" | "message" | "invitationType" | "requiresApproval" | "approvedBy" | "approvedAt" | "createdAt" | "respondedAt" | "expiresAt", ExtArgs["result"]["groupInvitation"]>
 export type GroupInvitationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupDefaultArgs<ExtArgs>
 }
@@ -740,6 +872,10 @@ export type $GroupInvitationPayload<ExtArgs extends runtime.Types.Extensions.Int
     inviteeName: string
     status: string
     message: string | null
+    invitationType: string
+    requiresApproval: boolean
+    approvedBy: string | null
+    approvedAt: Date | null
     createdAt: Date
     respondedAt: Date | null
     expiresAt: Date
@@ -1176,6 +1312,10 @@ export interface GroupInvitationFieldRefs {
   readonly inviteeName: Prisma.FieldRef<"GroupInvitation", 'String'>
   readonly status: Prisma.FieldRef<"GroupInvitation", 'String'>
   readonly message: Prisma.FieldRef<"GroupInvitation", 'String'>
+  readonly invitationType: Prisma.FieldRef<"GroupInvitation", 'String'>
+  readonly requiresApproval: Prisma.FieldRef<"GroupInvitation", 'Boolean'>
+  readonly approvedBy: Prisma.FieldRef<"GroupInvitation", 'String'>
+  readonly approvedAt: Prisma.FieldRef<"GroupInvitation", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"GroupInvitation", 'DateTime'>
   readonly respondedAt: Prisma.FieldRef<"GroupInvitation", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"GroupInvitation", 'DateTime'>
