@@ -1,4 +1,4 @@
-import {
+    import {
   Injectable,
   NotFoundException,
   ForbiddenException,
@@ -413,5 +413,272 @@ export class GroupService {
       message: 'Bạn đã tham gia nhóm thành công',
       groupName: group.name,
     };
+  }
+
+  // ─────────────────────────────────────────
+  // INVITE LINK MANAGEMENT
+  // ─────────────────────────────────────────
+
+  /**
+   * Enable/regenerate invite link (leader only)
+   */
+  async enableInviteLink(userId: string, groupId: string) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+    });
+
+    if (!group) {
+      throw new NotFoundException('Nhóm không tồn tại');
+    }
+
+    if (group.deletedAt) {
+      throw new NotFoundException('Nhóm đã bị xóa');
+    }
+
+    if (group.ownerId !== userId) {
+      throw new ForbiddenException('Chỉ leader mới có thể bật link mời');
+    }
+
+    // Generate secure random token
+    const token = this.generateSecureToken();
+
+    await this.prisma.group.update({
+      where: { id: groupId },
+      data: {
+        inviteLinkEnabled: true,
+        inviteLinkToken: token,
+        inviteLinkUpdatedAt: new Date(),
+      },
+    });
+
+    return {
+      enabled: true,
+      token,
+      url: `${process.env.CLIENT_URL || 'http://localhost:3000'}/dashboard/groups/${groupId}/join`,
+    };
+  }
+
+  /**
+   * Disable invite link (leader only)
+   */
+  async disableInviteLink(userId: string, groupId: string) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+    });
+
+    if (!group) {
+      throw new NotFoundException('Nhóm không tồn tại');
+    }
+
+    if (group.ownerId !== userId) {
+      throw new ForbiddenException('Chỉ leader mới có thể tắt link mời');
+    }
+
+    await this.prisma.group.update({
+      where: { id: groupId },
+      data: {
+        inviteLinkEnabled: false,
+        inviteLinkUpdatedAt: new Date(),
+      },
+    });
+
+    return { enabled: false, message: 'Đã tắt link mời' };
+  }
+
+  /**
+   * Get invite link info
+   */
+  async getInviteLinkInfo(userId: string, groupId: string) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+      select: {
+        id: true,
+        name: true,
+        ownerId: true,
+        inviteLinkEnabled: true,
+        inviteLinkToken: true,
+        inviteLinkUpdatedAt: true,
+      },
+    });
+
+    if (!group) {
+      throw new NotFoundException('Nhóm không tồn tại');
+    }
+
+    // Check if user is member
+    const membership = await this.prisma.groupMember.findFirst({
+      where: { groupId, userId, leftAt: null },
+    });
+
+    if (!membership) {
+      throw new ForbiddenException('Bạn không phải thành viên của nhóm này');
+    }
+
+    const isLeader = group.ownerId === userId;
+
+    return {
+      enabled: group.inviteLinkEnabled,
+      token: isLeader ? group.inviteLinkToken : null, // Only leader sees token
+      url: group.inviteLinkEnabled && group.inviteLinkToken
+        ? `${process.env.CLIENT_URL || 'http://localhost:3000'}/dashboard/groups/${groupId}/join`
+        : null,
+      isLeader,
+      updatedAt: group.inviteLinkUpdatedAt,
+    };
+  }
+
+  /**
+   * Join group via invite link
+   */
+  async joinViaLink(token: string, userId: string, username: string) {
+    // Find group by token
+    const group = await this.prisma.group.findUnique({
+      where: { inviteLinkToken: token },
+      include: {
+        members: {
+          where: { leftAt: null },
+          select: { userId: true, role: true },
+        },
+      },
+    });
+
+    if (!group) {
+      throw new NotFoundException('Link mời không hợp lệ');
+    }
+
+    if (group.deletedAt) {
+      throw new NotFoundException('Nhóm đã bị xóa');
+    }
+
+    if (!group.inviteLinkEnabled) {
+      throw new ForbiddenException('Link mời đã bị tắt');
+    }
+
+    // Check if already a member
+    const existingMember = group.members.find((m) => m.userId === userId);
+    if (existingMember) {
+      return {
+        alreadyMember: true,
+        message: 'Bạn đã là thành viên của nhóm này',
+        groupName: group.name,
+      };
+    }
+
+    // Check if user is the one sharing the link
+    const isLeader = group.ownerId === userId;
+
+    if (isLeader) {
+      // Leader sharing link = direct join (shouldn't happen but handle it)
+      await this.prisma.groupMember.create({
+        data: {
+          groupId: group.id,
+          userId,
+          username,
+          role: 'owner', // Keep leader role
+        },
+      });
+
+      return {
+        joined: true,
+        message: 'Đã tham gia nhóm thành công',
+        groupName: group.name,
+      };
+    }
+
+    // Check if sharer is staff (requires approval)
+    // We can't know who shared, so we assume: if not leader, requires approval
+    const requiresApproval = !isLeader;
+
+    if (!requiresApproval) {
+      // Direct join
+      await this.prisma.groupMember.create({
+        data: {
+          groupId: group.id,
+          userId,
+          username,
+          role: 'staff',
+        },
+      });
+
+      return {
+        joined: true,
+        message: 'Đã tham gia nhóm thành công',
+        groupName: group.name,
+      };
+    }
+
+    // Requires approval - create pending invitation
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    await this.prisma.groupInvitation.create({
+      data: {
+        groupId: group.id,
+        groupName: group.name,
+        inviterId: userId, // Person joining is marked as inviter (self-invite via link)
+        inviterName: username,
+        inviteeId: userId,
+        inviteeName: username,
+        status: 'pending_approval',
+        invitationType: 'link',
+        requiresApproval: true,
+        expiresAt,
+      },
+    });
+
+    return {
+      pendingApproval: true,
+      message: 'Yêu cầu tham gia đã được gửi. Vui lòng chờ leader phê duyệt.',
+      groupName: group.name,
+    };
+  }
+
+  /**
+   * Get pending approvals for a group (leader only)
+   */
+  async getPendingApprovals(userId: string, groupId: string) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+    });
+
+    if (!group) {
+      throw new NotFoundException('Nhóm không tồn tại');
+    }
+
+    if (group.ownerId !== userId) {
+      throw new ForbiddenException('Chỉ leader mới có thể xem yêu cầu chờ duyệt');
+    }
+
+    const pendingInvitations = await this.prisma.groupInvitation.findMany({
+      where: {
+        groupId,
+        status: 'pending_approval',
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return pendingInvitations.map((inv) => ({
+      id: inv.id,
+      inviteeName: inv.inviteeName,
+      inviteeId: inv.inviteeId,
+      inviterName: inv.inviterName,
+      invitationType: inv.invitationType,
+      createdAt: inv.createdAt,
+      expiresAt: inv.expiresAt,
+    }));
+  }
+
+  // ─────────────────────────────────────────
+  // HELPERS
+  // ─────────────────────────────────────────
+
+  /**
+   * Generate cryptographically secure random token
+   */
+  private generateSecureToken(): string {
+    const randomBytes = require('crypto').randomBytes(32);
+    return randomBytes.toString('hex');
   }
 }

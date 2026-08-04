@@ -21,6 +21,11 @@ model Group {
   description String?
   ownerId     String    @map("owner_id") @db.Uuid
 
+  // Invite link features
+  inviteLinkEnabled   Boolean   @default(false) @map("invite_link_enabled")
+  inviteLinkToken     String?   @unique @map("invite_link_token") @db.VarChar(64)
+  inviteLinkUpdatedAt DateTime? @map("invite_link_updated_at")
+
   // Timestamps
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
@@ -69,8 +74,15 @@ model GroupInvitation {
   inviteeId   String    @map("invitee_id") @db.Uuid
   inviteeName String    @map("invitee_name") @db.VarChar(255)
 
-  status      String    @default("pending") @db.VarChar(20) // pending | accepted | rejected | expired
+  // Status: pending | pending_approval | approved | accepted | rejected | rejected_by_leader | expired
+  status      String    @default("pending") @db.VarChar(30)
   message     String?   // optional invitation message
+
+  // Invite link features
+  invitationType   String   @default("direct") @map("invitation_type") @db.VarChar(20) // 'direct' | 'link'
+  requiresApproval Boolean  @default(false) @map("requires_approval")
+  approvedBy       String?  @map("approved_by") @db.Uuid
+  approvedAt       DateTime? @map("approved_at")
 
   createdAt   DateTime  @default(now()) @map("created_at")
   respondedAt DateTime? @map("responded_at")
@@ -82,6 +94,8 @@ model GroupInvitation {
   @@unique([groupId, inviteeId, status], map: "uq_active_invitation")
   @@index([inviteeId, status], map: "idx_invitations_invitee_status")
   @@index([groupId], map: "idx_invitations_group")
+  @@index([groupId, status], map: "idx_invitations_pending_approval")
+  @@index([invitationType], map: "idx_invitations_type")
   @@index([expiresAt], map: "idx_invitations_expires")
   @@map("group_invitations")
 }

@@ -205,4 +205,49 @@ export class InvitationController {
       data: result,
     };
   }
+
+  /**
+   * POST /api/v1/invitations/:invitationId/approve
+   * Approve a pending invitation (leader only)
+   */
+  @Post('invitations/:invitationId/approve')
+  @HttpCode(HttpStatus.OK)
+  async approveInvitation(
+    @Param('invitationId') invitationId: string,
+    @Request() req: any,
+  ) {
+    const userId = req.user?.sub || req.user?.id;
+    const result = await this.invitationService.approveInvitation(
+      invitationId,
+      userId,
+    );
+
+    return {
+      message: result.message,
+      data: result.invitation,
+    };
+  }
+
+  /**
+   * POST /api/v1/invitations/:invitationId/reject-by-leader
+   * Reject a pending invitation (leader only)
+   */
+  @Post('invitations/:invitationId/reject-by-leader')
+  @HttpCode(HttpStatus.OK)
+  async rejectByLeader(
+    @Param('invitationId') invitationId: string,
+    @Body() body: { reason?: string },
+    @Request() req: any,
+  ) {
+    const userId = req.user?.sub || req.user?.id;
+    const result = await this.invitationService.rejectByLeader(
+      invitationId,
+      userId,
+      body.reason,
+    );
+
+    return {
+      message: result.message,
+    };
+  }
 }

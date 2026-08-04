@@ -307,4 +307,85 @@ export class InvitationService {
 
     return { expired: result.count };
   }
+
+  /**
+   * Approve staff invitation (leader only)
+   */
+  async approveInvitation(invitationId: string, leaderId: string) {
+    const invitation = await this.prisma.groupInvitation.findUnique({
+      where: { id: invitationId },
+      include: {
+        group: {
+          select: { id: true, name: true, ownerId: true },
+        },
+      },
+    });
+
+    if (!invitation) {
+      throw new NotFoundException('Lời mời không tồn tại');
+    }
+
+    if (invitation.group.ownerId !== leaderId) {
+      throw new ForbiddenException('Chỉ leader mới có thể phê duyệt');
+    }
+
+    if (invitation.status !== 'pending_approval') {
+      throw new BadRequestException('Lời mời không ở trạng thái chờ duyệt');
+    }
+
+    // Update invitation to approved
+    const updated = await this.prisma.groupInvitation.update({
+      where: { id: invitationId },
+      data: {
+        status: 'approved',
+        approvedBy: leaderId,
+        approvedAt: new Date(),
+      },
+    });
+
+    return {
+      message: 'Đã phê duyệt lời mời',
+      invitation: updated,
+    };
+  }
+
+  /**
+   * Reject staff invitation by leader (leader only)
+   */
+  async rejectByLeader(invitationId: string, leaderId: string, reason?: string) {
+    const invitation = await this.prisma.groupInvitation.findUnique({
+      where: { id: invitationId },
+      include: {
+        group: {
+          select: { id: true, name: true, ownerId: true },
+        },
+      },
+    });
+
+    if (!invitation) {
+      throw new NotFoundException('Lời mời không tồn tại');
+    }
+
+    if (invitation.group.ownerId !== leaderId) {
+      throw new ForbiddenException('Chỉ leader mới có thể từ chối');
+    }
+
+    if (invitation.status !== 'pending_approval') {
+      throw new BadRequestException('Lời mời không ở trạng thái chờ duyệt');
+    }
+
+    // Update invitation to rejected
+    await this.prisma.groupInvitation.update({
+      where: { id: invitationId },
+      data: {
+        status: 'rejected_by_leader',
+        respondedAt: new Date(),
+        message: reason || invitation.message,
+      },
+    });
+
+    return {
+      message: 'Đã từ chối lời mời',
+    };
+  }
 }

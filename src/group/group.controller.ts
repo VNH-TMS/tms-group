@@ -192,4 +192,79 @@ export class GroupController {
     const userId = this.getUserId(userIdHeader);
     return this.groupService.removeMember(userId, id, targetUserId);
   }
+
+  // ─────────────────────────────────────────
+  // INVITE LINK MANAGEMENT
+  // ─────────────────────────────────────────
+
+  @Post(':id/invite-link/enable')
+  @ApiOperation({ summary: 'Bật/tạo link mời (leader only)' })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 200, description: 'Link đã được bật' })
+  @ApiResponse({ status: 403, description: 'Chỉ leader mới có quyền' })
+  async enableInviteLink(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    return this.groupService.enableInviteLink(userId, id);
+  }
+
+  @Post(':id/invite-link/disable')
+  @ApiOperation({ summary: 'Tắt link mời (leader only)' })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 200, description: 'Link đã được tắt' })
+  @ApiResponse({ status: 403, description: 'Chỉ leader mới có quyền' })
+  async disableInviteLink(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    return this.groupService.disableInviteLink(userId, id);
+  }
+
+  @Get(':id/invite-link')
+  @ApiOperation({ summary: 'Lấy thông tin link mời' })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 200, description: 'Thông tin link' })
+  async getInviteLinkInfo(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    return this.groupService.getInviteLinkInfo(userId, id);
+  }
+
+  @Post(':id/join')
+  @ApiOperation({ summary: 'Tham gia nhóm qua link' })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 200, description: 'Đã tham gia hoặc chờ duyệt' })
+  async joinViaGroupId(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Headers('x-user-name') username: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    const userName = username || 'Unknown';
+    
+    // Get group's invite token first
+    const group = await this.groupService.getInviteLinkInfo(userId, id);
+    if (!group.token) {
+      throw new BadRequestException('Link mời không khả dụng');
+    }
+    
+    return this.groupService.joinViaLink(group.token, userId, userName);
+  }
+
+  @Get(':id/pending-approvals')
+  @ApiOperation({ summary: 'Lấy danh sách yêu cầu chờ duyệt (leader only)' })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 200, description: 'Danh sách yêu cầu' })
+  async getPendingApprovals(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    return this.groupService.getPendingApprovals(userId, id);
+  }
 }
