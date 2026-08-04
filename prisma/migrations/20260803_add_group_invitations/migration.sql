@@ -1,4 +1,4 @@
-pp-- CreateTable: group_invitations
+-- CreateTable: group_invitations
 CREATE TABLE "group_invitations" (
     "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
     "group_id" UUID NOT NULL,
