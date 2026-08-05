@@ -27,27 +27,30 @@ export class InvitationService {
       throw new NotFoundException('Group not found');
     }
 
-    // 2. Check if user is the group owner OR has owner role in group_members
+    // 2. Check if user is the group owner OR has owner/staff role in group_members
     // Primary check: direct owner ID match
     const isGroupOwner = group.ownerId === inviterId;
     
-    // Fallback check: check if user has 'owner' role in group_members table
-    // This handles cases where JWT user ID might not match exactly with stored ownerId
-    let ownerMember = null;
+    // Fallback check: check if user has 'owner' or 'staff' role in group_members table
+    let memberRole: 'owner' | 'staff' | null = null;
     if (!isGroupOwner) {
-      ownerMember = await this.prisma.groupMember.findFirst({
+      const member = await this.prisma.groupMember.findFirst({
         where: {
           groupId,
           userId: inviterId,
-          role: 'owner',
+          role: { in: ['owner', 'staff'] },
           leftAt: null,
         },
+        select: { role: true },
       });
+      memberRole = member?.role as 'owner' | 'staff' | null;
+    } else {
+      memberRole = 'owner';
     }
 
-    if (!isGroupOwner && !ownerMember) {
+    if (!memberRole) {
       throw new ForbiddenException(
-        `Only group owner can send invitations. Group: ${group.name} (${groupId}), Owner ID: ${group.ownerId}, Your ID: ${inviterId}`,
+        `Only group owner or staff can send invitations. Group: ${group.name} (${groupId}), Owner ID: ${group.ownerId}, Your ID: ${inviterId}`,
       );
     }
 
@@ -84,8 +87,13 @@ export class InvitationService {
     }
 
     // 6. Create invitation (expires in 7 days)
+    // Determine initial status based on inviter role:
+    // - Owner: 'pending' (can be accepted immediately by invitee)
+    // - Staff: 'pending_approval' (needs owner approval first)
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
+
+    const initialStatus = memberRole === 'owner' ? 'pending' : 'pending_approval';
 
     const invitation = await this.prisma.groupInvitation.create({
       data: {
@@ -95,7 +103,7 @@ export class InvitationService {
         inviterName,
         inviteeId,
         inviteeName,
-        status: 'pending',
+        status: initialStatus,
         message,
         expiresAt,
       },
