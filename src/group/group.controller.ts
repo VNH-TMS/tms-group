@@ -158,23 +158,6 @@ export class GroupController {
     return this.groupService.generateInviteLink(userId, id);
   }
 
-  @Post(':id/join')
-  @ApiOperation({ summary: 'Tham gia nhóm (self-join qua invite link)' })
-  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
-  @ApiResponse({ status: 201, description: 'Đã tham gia nhóm' })
-  @ApiResponse({ status: 409, description: 'Đã là thành viên' })
-  @ApiResponse({ status: 404, description: 'Nhóm không tồn tại' })
-  async joinGroup(
-    @Headers('x-user-id') userIdHeader: string | undefined,
-    @Headers('x-user-name') userNameHeader: string | undefined,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ) {
-    const userId = this.getUserId(userIdHeader);
-    if (!userNameHeader) {
-      throw new BadRequestException('Header x-user-name is required.');
-    }
-    return this.groupService.joinGroup(userId, id, userNameHeader);
-  }
 
   @Delete(':id/members/:userId')
   @ApiOperation({
@@ -236,10 +219,10 @@ export class GroupController {
   }
 
   @Post(':id/join')
-  @ApiOperation({ summary: 'Tham gia nhóm qua link' })
+  @ApiOperation({ summary: 'Tham gia nhóm qua invite link' })
   @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
   @ApiResponse({ status: 200, description: 'Đã tham gia hoặc chờ duyệt' })
-  async joinViaGroupId(
+  async joinGroup(
     @Headers('x-user-id') userIdHeader: string | undefined,
     @Headers('x-user-name') username: string | undefined,
     @Param('id', new ParseUUIDPipe()) id: string,
