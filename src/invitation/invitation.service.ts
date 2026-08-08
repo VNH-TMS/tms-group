@@ -145,8 +145,15 @@ export class InvitationService {
       throw new ForbiddenException('Only group owner can view invitations');
     }
 
+    // The sender-facing list contains only active invitations. Accepted,
+    // rejected, cancelled, and expired records are retained for audit but
+    // disappear from the leader's "Đã gửi" view.
     const invitations = await this.prisma.groupInvitation.findMany({
-      where: { groupId },
+      where: {
+        groupId,
+        status: 'pending',
+        expiresAt: { gt: new Date() },
+      },
       orderBy: { createdAt: 'desc' },
     });
 
