@@ -1,6 +1,7 @@
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { RedisModule } from './redis/redis.module.js';
 import { GroupModule } from './group/group.module.js';
 import { InvitationModule } from './invitation/invitation.module.js';
 import { UserContextMiddleware } from './middleware/user-context.middleware.js';
@@ -13,6 +14,8 @@ import { UserContextMiddleware } from './middleware/user-context.middleware.js';
     }),
     // Database
     PrismaModule,
+    // Redis
+    RedisModule,
     // Features
     GroupModule,
     InvitationModule,

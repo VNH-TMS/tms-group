@@ -7,11 +7,15 @@
 } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { EventPublisherService } from '../events/event-publisher.service.js';
 import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/index.js';
 
 @Injectable()
 export class GroupService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventPublisher: EventPublisherService,
+  ) {}
 
   // ─────────────────────────────────────────
   // GROUP CRUD
@@ -22,7 +26,7 @@ export class GroupService {
    */
   async createGroup(userId: string, dto: CreateGroupDto, username: string) {
     // Use transaction: create group + add creator as owner member
-    return this.prisma.client.$transaction(async (tx) => {
+    const result = await this.prisma.client.$transaction(async (tx) => {
       const group = await tx.group.create({
         data: {
           name: dto.name,
@@ -53,6 +57,15 @@ export class GroupService {
         ],
       };
     });
+
+    // Publish event after transaction
+    await this.eventPublisher.publishGroupCreated({
+      id: result.id,
+      name: result.name,
+      createdBy: userId,
+    });
+
+    return result;
   }
 
   /**
@@ -206,9 +219,10 @@ export class GroupService {
       },
     });
 
+    let result;
     if (previousMember) {
       // Reactivate: clear leftAt
-      return this.prisma.groupMember.update({
+      result = await this.prisma.groupMember.update({
         where: { id: previousMember.id },
         data: {
           leftAt: null,
@@ -217,17 +231,22 @@ export class GroupService {
           username: dto.username,
         },
       });
+    } else {
+      // Create new member record
+      result = await this.prisma.groupMember.create({
+        data: {
+          groupId,
+          userId: dto.userId,
+          username: dto.username,
+          role: 'staff',
+        },
+      });
     }
 
-    // Create new member record
-    return this.prisma.groupMember.create({
-      data: {
-        groupId,
-        userId: dto.userId,
-        username: dto.username,
-        role: 'staff',
-      },
-    });
+    // Publish event
+    await this.eventPublisher.publishMemberAdded(groupId, dto.userId, userId);
+
+    return result;
   }
 
   /**
@@ -282,6 +301,9 @@ export class GroupService {
       where: { id: membership.id },
       data: { leftAt: new Date() },
     });
+
+    // Publish event
+    await this.eventPublisher.publishMemberRemoved(groupId, targetUserId, currentUserId);
 
     return {
       message: isSelf
