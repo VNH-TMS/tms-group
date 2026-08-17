@@ -52,7 +52,7 @@ async function backfillChatRooms() {
 
     for (const group of groups) {
       // Find the owner
-      const owner = group.members.find((m) => m.role === 'owner');
+      const owner = group.members.find((m: any) => m.role === 'owner');
       
       if (!owner) {
         console.log(`⚠️  Skipping group ${group.id} (${group.name}) - no owner found`);

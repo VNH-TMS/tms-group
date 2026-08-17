@@ -20,7 +20,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     this.publisher.on('connect', () =>
       this.logger.log('Redis publisher connected'),
     );
-    this.publisher.on('error', (err) =>
+    this.publisher.on('error', (err: Error) =>
       this.logger.error('Redis publisher error', err),
     );
   }
