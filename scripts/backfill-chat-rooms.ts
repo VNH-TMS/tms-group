@@ -9,8 +9,8 @@
  *   pnpm ts-node scripts/backfill-chat-rooms.ts
  */
 
-import { PrismaClient } from '@prisma/client';
-import Redis from 'ioredis';
+import { PrismaClient } from '../generated/prisma';
+import { Redis } from 'ioredis';
 
 const prisma = new PrismaClient();
 const redis = new Redis({
