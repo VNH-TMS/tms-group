@@ -1,4 +1,6 @@
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { InternalSecretGuard } from './auth/internal-secret.guard.js';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RedisModule } from './redis/redis.module.js';
@@ -20,6 +22,7 @@ import { UserContextMiddleware } from './middleware/user-context.middleware.js';
     GroupModule,
     InvitationModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: InternalSecretGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
