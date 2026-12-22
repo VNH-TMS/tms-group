@@ -1,10 +1,52 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
+const NOTIFICATION_SERVICE_URL =
+  process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3040';
+
 @Injectable()
 export class InvitationService {
+  private readonly logger = new Logger(InvitationService.name);
+
   constructor(private prisma: PrismaService) {}
+
+  // ============================================================
+  // Notification Helper
+  // ============================================================
+  private async sendNotification(payload: {
+    userId: string;
+    triggerType: string;
+    title: string;
+    message: string;
+    entityType?: string;
+    entityId?: string;
+    actorId?: string;
+    link?: string;
+  }) {
+    try {
+      const res = await fetch(`${NOTIFICATION_SERVICE_URL}/notifications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: payload.userId,
+          triggerType: payload.triggerType,
+          recipientScope: 'individual',
+          title: payload.title,
+          message: payload.message,
+          entityType: payload.entityType || 'invitation',
+          entityId: payload.entityId,
+          actorId: payload.actorId,
+          link: payload.link,
+        }),
+      });
+      if (!res.ok) {
+        this.logger.warn(`Notification send failed: ${res.status}`);
+      }
+    } catch (err) {
+      this.logger.warn(`Notification service unreachable: ${err}`);
+    }
+  }
 
   /**
    * Create a new group invitation
@@ -101,6 +143,18 @@ export class InvitationService {
         message,
         expiresAt,
       },
+    });
+
+    // Send notification to invitee
+    await this.sendNotification({
+      userId: inviteeId,
+      triggerType: 'GROUP_INVITATION',
+      title: `Lời mời tham gia nhóm "${group.name}"`,
+      message: `${inviterName} mời bạn tham gia nhóm${message ? `: "${message}"` : ''}`,
+      entityType: 'invitation',
+      entityId: invitation.id,
+      actorId: inviterId,
+      link: `/dashboard/invitations`,
     });
 
     return invitation;
@@ -235,6 +289,18 @@ export class InvitationService {
       return { invitation, member };
     });
 
+    // Send notification to inviter (group owner)
+    await this.sendNotification({
+      userId: invitation.inviterId,
+      triggerType: 'INVITATION_ACCEPTED',
+      title: `${invitation.inviteeName} đã chấp nhận lời mời`,
+      message: `${invitation.inviteeName} đã tham gia nhóm "${invitation.groupName}"`,
+      entityType: 'invitation',
+      entityId: invitation.id,
+      actorId: userId,
+      link: `/dashboard/groups/${invitation.groupId}`,
+    });
+
     return result;
   }
 
@@ -268,6 +334,18 @@ export class InvitationService {
         status: 'rejected',
         respondedAt: new Date(),
       },
+    });
+
+    // Send notification to inviter (group owner)
+    await this.sendNotification({
+      userId: invitation.inviterId,
+      triggerType: 'INVITATION_REJECTED',
+      title: `${invitation.inviteeName} đã từ chối lời mời`,
+      message: `${invitation.inviteeName} đã từ chối lời mời tham gia nhóm "${invitation.groupName}"`,
+      entityType: 'invitation',
+      entityId: invitation.id,
+      actorId: userId,
+      link: `/dashboard/invitations`,
     });
 
     return updated;
@@ -352,6 +430,18 @@ export class InvitationService {
       },
     });
 
+    // Notify staff about approval
+    await this.sendNotification({
+      userId: invitation.inviteeId,
+      triggerType: 'PROPOSAL_APPROVED',
+      title: 'Yêu cầu tham gia được chấp nhận',
+      message: `Leader đã chấp nhận yêu cầu tham gia nhóm "${invitation.group.name}"`,
+      entityType: 'invitation',
+      entityId: invitationId,
+      actorId: leaderId,
+      link: `/dashboard/groups/${invitation.groupId}`,
+    });
+
     return {
       message: 'Đã phê duyệt lời mời',
       invitation: updated,
@@ -391,6 +481,18 @@ export class InvitationService {
         respondedAt: new Date(),
         message: reason || invitation.message,
       },
+    });
+
+    // Notify staff about rejection
+    await this.sendNotification({
+      userId: invitation.inviteeId,
+      triggerType: 'PROPOSAL_REJECTED',
+      title: 'Yêu cầu tham gia bị từ chối',
+      message: `Leader đã từ chối yêu cầu tham gia nhóm "${invitation.group.name}"${reason ? `: ${reason}` : ''}`,
+      entityType: 'invitation',
+      entityId: invitationId,
+      actorId: leaderId,
+      link: `/dashboard/groups`,
     });
 
     return {

@@ -4,18 +4,61 @@
   ForbiddenException,
   BadRequestException,
   ConflictException,
+  Logger,
 } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EventPublisherService } from '../events/event-publisher.service.js';
 import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/index.js';
 
+const NOTIFICATION_SERVICE_URL =
+  process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3040';
+
 @Injectable()
 export class GroupService {
+  private readonly logger = new Logger(GroupService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly eventPublisher: EventPublisherService,
   ) {}
+
+  // ============================================================
+  // Notification Helper
+  // ============================================================
+  private async sendNotification(payload: {
+    userId: string;
+    triggerType: string;
+    title: string;
+    message: string;
+    entityType?: string;
+    entityId?: string;
+    actorId?: string;
+    link?: string;
+  }) {
+    try {
+      const res = await fetch(`${NOTIFICATION_SERVICE_URL}/notifications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: payload.userId,
+          triggerType: payload.triggerType,
+          recipientScope: 'individual',
+          title: payload.title,
+          message: payload.message,
+          entityType: payload.entityType || 'group',
+          entityId: payload.entityId,
+          actorId: payload.actorId,
+          link: payload.link,
+        }),
+      });
+      if (!res.ok) {
+        this.logger.warn(`Notification send failed: ${res.status}`);
+      }
+    } catch (err) {
+      this.logger.warn(`Notification service unreachable: ${err}`);
+    }
+  }
 
   // ─────────────────────────────────────────
   // GROUP CRUD
@@ -634,7 +677,7 @@ export class GroupService {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    await this.prisma.groupInvitation.create({
+    const invitation = await this.prisma.groupInvitation.create({
       data: {
         groupId: group.id,
         groupName: group.name,
@@ -647,6 +690,18 @@ export class GroupService {
         requiresApproval: true,
         expiresAt,
       },
+    });
+
+    // Notify leader about proposal
+    await this.sendNotification({
+      userId: group.ownerId,
+      triggerType: 'PROPOSAL_RECEIVED',
+      title: 'Yêu cầu tham gia nhóm mới',
+      message: `${username} muốn tham gia nhóm "${group.name}"`,
+      entityType: 'invitation',
+      entityId: invitation.id,
+      actorId: userId,
+      link: `/dashboard/groups/${group.id}`,
     });
 
     return {
