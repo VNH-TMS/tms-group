@@ -27,7 +27,10 @@ export class InvitationService {
     try {
       const res = await fetch(`${NOTIFICATION_SERVICE_URL}/notifications`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-secret': process.env.INTERNAL_SECRET || '',
+        },
         body: JSON.stringify({
           userId: payload.userId,
           triggerType: payload.triggerType,
@@ -492,7 +495,7 @@ export class InvitationService {
       entityType: 'invitation',
       entityId: invitationId,
       actorId: leaderId,
-      link: `/dashboard/groups`,
+      link: `/dashboard?view=groups`,
     });
 
     return {
