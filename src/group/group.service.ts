@@ -496,6 +496,163 @@ export class GroupService {
   }
 
   // ─────────────────────────────────────────
+  // ADMIN PORTAL OPERATIONS
+  // ─────────────────────────────────────────
+
+  async adminListAllGroups() {
+    const [groups, pendingInvitationsCount] = await Promise.all([
+      this.prisma.group.findMany({
+        where: { deletedAt: null },
+        include: {
+          members: {
+            where: { leftAt: null },
+            select: {
+              id: true,
+              userId: true,
+              username: true,
+              role: true,
+              joinedAt: true,
+            },
+            orderBy: [{ role: 'asc' }, { joinedAt: 'asc' }],
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.groupInvitation.count({
+        where: { status: { in: ['pending', 'pending_approval'] } },
+      }),
+    ]);
+
+    const totalActiveMemberships = groups.reduce(
+      (sum, g) => sum + g.members.length,
+      0,
+    );
+
+    return {
+      totalGroups: groups.length,
+      totalActiveMemberships,
+      pendingInvitationsCount,
+      data: groups.map((g) => ({
+        id: g.id,
+        name: g.name,
+        description: g.description,
+        ownerId: g.ownerId,
+        inviteLinkEnabled: g.inviteLinkEnabled,
+        memberCount: g.members.length,
+        members: g.members,
+        createdAt: g.createdAt,
+        updatedAt: g.updatedAt,
+      })),
+    };
+  }
+
+  async adminForceAssignOwner(
+    groupId: string,
+    newOwnerId: string,
+    newOwnerUsername?: string,
+    adminActorId?: string,
+  ) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+    });
+
+    if (!group || group.deletedAt !== null) {
+      throw new NotFoundException(`Nhóm không tồn tại hoặc đã bị xóa (id: ${groupId})`);
+    }
+
+    const previousOwnerId = group.ownerId;
+
+    await this.prisma.client.$transaction(async (tx) => {
+      await tx.group.update({
+        where: { id: groupId },
+        data: { ownerId: newOwnerId },
+      });
+
+      await tx.groupMember.updateMany({
+        where: {
+          groupId,
+          role: 'owner',
+          leftAt: null,
+          NOT: { userId: newOwnerId },
+        },
+        data: { role: 'staff' },
+      });
+
+      const existing = await tx.groupMember.findUnique({
+        where: {
+          groupId_userId: { groupId, userId: newOwnerId },
+        },
+      });
+
+      if (existing) {
+        await tx.groupMember.update({
+          where: { id: existing.id },
+          data: {
+            role: 'owner',
+            leftAt: null,
+            ...(newOwnerUsername ? { username: newOwnerUsername } : {}),
+          },
+        });
+      } else {
+        await tx.groupMember.create({
+          data: {
+            groupId,
+            userId: newOwnerId,
+            username: newOwnerUsername || null,
+            role: 'owner',
+          },
+        });
+      }
+    });
+
+    await this.eventPublisher.publishOwnershipTransferred(
+      groupId,
+      previousOwnerId,
+      newOwnerId,
+    );
+
+    void this.sendNotification({
+      userId: newOwnerId,
+      triggerType: 'GROUP_OWNERSHIP_TRANSFERRED',
+      title: 'Bạn được Quản trị viên chỉ định làm Trưởng nhóm',
+      message: `Quản trị viên hệ thống vừa bàn giao quyền Trưởng nhóm "${group.name}" cho bạn.`,
+      entityType: 'group',
+      entityId: groupId,
+      actorId: adminActorId || previousOwnerId,
+      link: `/dashboard/groups/${groupId}`,
+    });
+
+    return {
+      message: `Đã gán quyền Trưởng nhóm "${group.name}" cho ${newOwnerUsername || newOwnerId}`,
+      groupId,
+      groupName: group.name,
+      previousOwnerId,
+      newOwnerId,
+    };
+  }
+
+  async adminForceDeleteGroup(groupId: string) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+    });
+
+    if (!group || group.deletedAt !== null) {
+      throw new NotFoundException(`Nhóm không tồn tại hoặc đã bị xóa (id: ${groupId})`);
+    }
+
+    await this.prisma.group.update({
+      where: { id: groupId },
+      data: { deletedAt: new Date() },
+    });
+
+    return {
+      message: `Đã xóa nhóm "${group.name}"`,
+      groupId,
+      groupName: group.name,
+    };
+  }
+
+  // ─────────────────────────────────────────
   // HELPERS
   // ─────────────────────────────────────────
 

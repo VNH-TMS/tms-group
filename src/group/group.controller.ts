@@ -9,7 +9,9 @@ import {
   Headers,
   ParseUUIDPipe,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
+import { timingSafeEqual } from 'node:crypto';
 import {
   ApiTags,
   ApiOperation,
@@ -46,6 +48,65 @@ export class GroupController {
       );
     }
     return userIdHeader;
+  }
+
+  private assertInternalAdminSecret(secretHeader: string | undefined) {
+    const expected = process.env.INTERNAL_SECRET || '';
+    if (!secretHeader || !expected) {
+      throw new ForbiddenException('Yêu cầu khóa nội bộ quản trị viên hợp lệ');
+    }
+    const a = Buffer.from(secretHeader);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      throw new ForbiddenException('Khóa nội bộ quản trị viên không hợp lệ');
+    }
+  }
+
+  // ─────────────────────────────────────────
+  // ADMIN PORTAL ENDPOINTS (x-internal-secret)
+  // ─────────────────────────────────────────
+
+  @Get('admin/all')
+  @ApiOperation({ summary: 'Admin: Lấy toàn bộ danh sách nhóm trên hệ thống' })
+  async adminFindAll(
+    @Headers('x-internal-secret') internalSecret: string | undefined,
+  ) {
+    this.assertInternalAdminSecret(internalSecret);
+    return this.groupService.adminListAllGroups();
+  }
+
+  @Post('admin/:id/assign-owner')
+  @ApiOperation({ summary: 'Admin: Cứu hộ / Gán lại Trưởng nhóm mới' })
+  async adminAssignOwner(
+    @Headers('x-internal-secret') internalSecret: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body()
+    body: {
+      newOwnerId: string;
+      newOwnerUsername?: string;
+      adminActorId?: string;
+    },
+  ) {
+    this.assertInternalAdminSecret(internalSecret);
+    if (!body?.newOwnerId) {
+      throw new BadRequestException('newOwnerId là bắt buộc');
+    }
+    return this.groupService.adminForceAssignOwner(
+      id,
+      body.newOwnerId,
+      body.newOwnerUsername,
+      body.adminActorId,
+    );
+  }
+
+  @Delete('admin/:id')
+  @ApiOperation({ summary: 'Admin: Xóa mềm nhóm không còn hoạt động' })
+  async adminDeleteGroup(
+    @Headers('x-internal-secret') internalSecret: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    this.assertInternalAdminSecret(internalSecret);
+    return this.groupService.adminForceDeleteGroup(id);
   }
 
   // ─────────────────────────────────────────
