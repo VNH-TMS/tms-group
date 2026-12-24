@@ -840,6 +840,155 @@ export class GroupService {
   }
 
   /**
+   * Join group by groupId + inviteLinkToken (works for non-members clicking shared link)
+   */
+  async joinGroupWithInviteToken(
+    groupId: string,
+    token: string,
+    userId: string,
+    username: string,
+  ) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+      include: {
+        members: {
+          where: { leftAt: null },
+          select: { userId: true, role: true },
+        },
+      },
+    });
+
+    if (!group || group.deletedAt !== null) {
+      throw new NotFoundException('Nhóm không tồn tại hoặc đã bị xóa');
+    }
+
+    const existingMember = group.members.find((m) => m.userId === userId);
+    if (existingMember) {
+      return {
+        alreadyMember: true,
+        joined: true,
+        message: 'Bạn đã là thành viên của nhóm này',
+        groupName: group.name,
+      };
+    }
+
+    if (group.ownerId === userId) {
+      await this.prisma.groupMember.upsert({
+        where: { groupId_userId: { groupId: group.id, userId } },
+        update: { leftAt: null, role: 'owner', username },
+        create: { groupId: group.id, userId, username, role: 'owner' },
+      });
+      return {
+        joined: true,
+        message: 'Đã tham gia nhóm thành công',
+        groupName: group.name,
+      };
+    }
+
+    if (!group.inviteLinkEnabled || !group.inviteLinkToken) {
+      throw new ForbiddenException('Link mời của nhóm này hiện đang tắt');
+    }
+
+    if (!token || token !== group.inviteLinkToken) {
+      throw new ForbiddenException('Link mời không hợp lệ hoặc đã được làm mới');
+    }
+
+    // If Leader had already sent a direct pending invitation to this user, accept & join directly
+    const directInvitation = await this.prisma.groupInvitation.findFirst({
+      where: {
+        groupId: group.id,
+        inviteeId: userId,
+        status: 'pending',
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    if (directInvitation) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.groupInvitation.update({
+          where: { id: directInvitation.id },
+          data: { status: 'accepted', respondedAt: new Date() },
+        });
+        await tx.groupMember.upsert({
+          where: { groupId_userId: { groupId: group.id, userId } },
+          update: { leftAt: null, role: 'staff', username, joinedAt: new Date() },
+          create: { groupId: group.id, userId, username, role: 'staff' },
+        });
+      });
+
+      await this.sendNotification({
+        userId: group.ownerId,
+        triggerType: 'INVITATION_ACCEPTED',
+        title: `${username} đã tham gia nhóm`,
+        message: `${username} đã tham gia nhóm "${group.name}" qua link mời`,
+        entityType: 'invitation',
+        entityId: directInvitation.id,
+        actorId: userId,
+        link: `/dashboard/groups/${group.id}`,
+      });
+
+      return {
+        joined: true,
+        message: 'Đã tham gia nhóm thành công',
+        groupName: group.name,
+      };
+    }
+
+    // Check if an active pending_approval request already exists so clicking link twice is idempotent
+    const existingPendingApproval = await this.prisma.groupInvitation.findFirst({
+      where: {
+        groupId: group.id,
+        inviteeId: userId,
+        status: 'pending_approval',
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    if (existingPendingApproval) {
+      return {
+        pendingApproval: true,
+        message: 'Yêu cầu tham gia đã được gửi trước đó. Vui lòng chờ Trưởng nhóm phê duyệt.',
+        groupName: group.name,
+      };
+    }
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    const invitation = await this.prisma.groupInvitation.create({
+      data: {
+        groupId: group.id,
+        groupName: group.name,
+        inviterId: userId,
+        inviterName: username,
+        inviteeId: userId,
+        inviteeName: username,
+        status: 'pending_approval',
+        invitationType: 'link',
+        requiresApproval: true,
+        expiresAt,
+      },
+    });
+
+    await this.sendNotification({
+      userId: group.ownerId,
+      triggerType: 'PROPOSAL_RECEIVED',
+      title: 'Yêu cầu tham gia nhóm mới',
+      message: `${username} muốn tham gia nhóm "${group.name}" qua link mời`,
+      entityType: 'invitation',
+      entityId: invitation.id,
+      actorId: userId,
+      link: `/dashboard/groups/${group.id}`,
+    });
+
+    return {
+      pendingApproval: true,
+      message: 'Yêu cầu tham gia đã được gửi. Vui lòng chờ Trưởng nhóm phê duyệt.',
+      groupName: group.name,
+    };
+  }
+
+  /**
    * Join group via invite link
    */
   async joinViaLink(token: string, userId: string, username: string) {
@@ -988,6 +1137,8 @@ export class GroupService {
       inviteeName: inv.inviteeName,
       inviteeId: inv.inviteeId,
       inviterName: inv.inviterName,
+      invitedBy: inv.inviterId,
+      invitedByName: inv.inviterName,
       invitationType: inv.invitationType,
       createdAt: inv.createdAt,
       expiresAt: inv.expiresAt,

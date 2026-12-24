@@ -279,9 +279,21 @@ export class InvitationService {
         },
       });
 
-      // Create group member
-      const member = await tx.groupMember.create({
-        data: {
+      // Create or reactivate group member (handles former members with leftAt !== null)
+      const member = await tx.groupMember.upsert({
+        where: {
+          groupId_userId: {
+            groupId: invitation.groupId,
+            userId: invitation.inviteeId,
+          },
+        },
+        update: {
+          leftAt: null,
+          role: 'staff',
+          username: invitation.inviteeName,
+          joinedAt: new Date(),
+        },
+        create: {
           groupId: invitation.groupId,
           userId: invitation.inviteeId,
           username: invitation.inviteeName,
@@ -423,14 +435,40 @@ export class InvitationService {
       throw new BadRequestException('Lời mời không ở trạng thái chờ duyệt');
     }
 
-    // Update invitation to approved
-    const updated = await this.prisma.groupInvitation.update({
-      where: { id: invitationId },
-      data: {
-        status: 'approved',
-        approvedBy: leaderId,
-        approvedAt: new Date(),
-      },
+    // Atomically approve invitation AND add/reactivate user in group_members
+    const updated = await this.prisma.$transaction(async (tx: PrismaClient) => {
+      const approvedInv = await tx.groupInvitation.update({
+        where: { id: invitationId },
+        data: {
+          status: 'approved',
+          approvedBy: leaderId,
+          approvedAt: new Date(),
+          respondedAt: new Date(),
+        },
+      });
+
+      await tx.groupMember.upsert({
+        where: {
+          groupId_userId: {
+            groupId: invitation.groupId,
+            userId: invitation.inviteeId,
+          },
+        },
+        update: {
+          leftAt: null,
+          role: 'staff',
+          username: invitation.inviteeName,
+          joinedAt: new Date(),
+        },
+        create: {
+          groupId: invitation.groupId,
+          userId: invitation.inviteeId,
+          username: invitation.inviteeName,
+          role: 'staff',
+        },
+      });
+
+      return approvedInv;
     });
 
     // Notify staff about approval

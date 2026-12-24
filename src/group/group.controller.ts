@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   Headers,
   ParseUUIDPipe,
   BadRequestException,
@@ -308,17 +309,13 @@ export class GroupController {
     @Headers('x-user-id') userIdHeader: string | undefined,
     @Headers('x-user-name') username: string | undefined,
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body?: { token?: string },
+    @Query('token') queryToken?: string,
   ) {
     const userId = this.getUserId(userIdHeader);
     const userName = username || 'Unknown';
-    
-    // Get group's invite token first
-    const group = await this.groupService.getInviteLinkInfo(userId, id);
-    if (!group.token) {
-      throw new BadRequestException('Link mời không khả dụng');
-    }
-    
-    return this.groupService.joinViaLink(group.token, userId, userName);
+    const token = (body?.token || queryToken || '').trim();
+    return this.groupService.joinGroupWithInviteToken(id, token, userId, userName);
   }
 
   @Get(':id/pending-approvals')
