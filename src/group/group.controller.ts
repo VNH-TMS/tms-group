@@ -18,7 +18,12 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { GroupService } from './group.service.js';
-import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/index.js';
+import {
+  CreateGroupDto,
+  UpdateGroupDto,
+  AddMemberDto,
+  TransferOwnershipDto,
+} from './dto/index.js';
 
 @ApiTags('Groups')
 @ApiHeader({
@@ -174,6 +179,22 @@ export class GroupController {
   ) {
     const userId = this.getUserId(userIdHeader);
     return this.groupService.removeMember(userId, id, targetUserId);
+  }
+
+  @Post(':id/transfer-ownership')
+  @ApiOperation({
+    summary: 'Chuyển quyền Trưởng nhóm sang thành viên khác (chỉ owner)',
+  })
+  @ApiParam({ name: 'id', description: 'Group ID (UUID)' })
+  @ApiResponse({ status: 200, description: 'Đã chuyển quyền Trưởng nhóm' })
+  @ApiResponse({ status: 403, description: 'Không phải owner' })
+  async transferOwnership(
+    @Headers('x-user-id') userIdHeader: string | undefined,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: TransferOwnershipDto,
+  ) {
+    const userId = this.getUserId(userIdHeader);
+    return this.groupService.transferOwnership(userId, id, dto.newOwnerId);
   }
 
   // ─────────────────────────────────────────

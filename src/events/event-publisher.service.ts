@@ -22,6 +22,13 @@ export interface MemberRemovedEvent {
   removedAt: string;
 }
 
+export interface OwnershipTransferredEvent {
+  groupId: string;
+  previousOwnerId: string;
+  newOwnerId: string;
+  transferredAt: string;
+}
+
 @Injectable()
 export class EventPublisherService {
   private readonly logger = new Logger(EventPublisherService.name);
@@ -89,6 +96,34 @@ export class EventPublisherService {
       );
     } catch (error) {
       this.logger.error('Failed to publish group.member.removed event', error);
+    }
+  }
+
+  async publishOwnershipTransferred(
+    groupId: string,
+    previousOwnerId: string,
+    newOwnerId: string,
+  ): Promise<void> {
+    const event: OwnershipTransferredEvent = {
+      groupId,
+      previousOwnerId,
+      newOwnerId,
+      transferredAt: new Date().toISOString(),
+    };
+
+    try {
+      await this.redis.publish(
+        'group.ownership.transferred',
+        JSON.stringify(event),
+      );
+      this.logger.log(
+        `Published group.ownership.transferred event for group ${groupId} (${previousOwnerId} -> ${newOwnerId})`,
+      );
+    } catch (error) {
+      this.logger.error(
+        'Failed to publish group.ownership.transferred event',
+        error,
+      );
     }
   }
 }

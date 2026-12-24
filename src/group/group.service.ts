@@ -359,6 +359,92 @@ export class GroupService {
   }
 
   /**
+   * Chuyển quyền Trưởng nhóm (Owner) sang một thành viên đang hoạt động trong nhóm
+   */
+  async transferOwnership(
+    currentUserId: string,
+    groupId: string,
+    newOwnerId: string,
+  ) {
+    const group = await this.prisma.group.findUnique({
+      where: { id: groupId },
+    });
+
+    if (!group || group.deletedAt !== null) {
+      throw new NotFoundException(`Nhóm không tìm thấy (id: ${groupId})`);
+    }
+
+    if (group.ownerId !== currentUserId) {
+      throw new ForbiddenException(
+        'Chỉ Trưởng nhóm hiện tại mới có quyền chuyển giao quyền sở hữu nhóm',
+      );
+    }
+
+    if (newOwnerId === currentUserId) {
+      throw new BadRequestException('Bạn đã là Trưởng nhóm của nhóm này');
+    }
+
+    const newOwnerMembership = await this.prisma.groupMember.findFirst({
+      where: {
+        groupId,
+        userId: newOwnerId,
+        leftAt: null,
+      },
+    });
+
+    if (!newOwnerMembership) {
+      throw new BadRequestException(
+        'Người nhận quyền phải là thành viên đang hoạt động trong nhóm',
+      );
+    }
+
+    await this.prisma.client.$transaction(async (tx) => {
+      await tx.group.update({
+        where: { id: groupId },
+        data: { ownerId: newOwnerId },
+      });
+
+      await tx.groupMember.updateMany({
+        where: {
+          groupId,
+          userId: currentUserId,
+          leftAt: null,
+        },
+        data: { role: 'staff' },
+      });
+
+      await tx.groupMember.update({
+        where: { id: newOwnerMembership.id },
+        data: { role: 'owner' },
+      });
+    });
+
+    await this.eventPublisher.publishOwnershipTransferred(
+      groupId,
+      currentUserId,
+      newOwnerId,
+    );
+
+    void this.sendNotification({
+      userId: newOwnerId,
+      triggerType: 'GROUP_OWNERSHIP_TRANSFERRED',
+      title: 'Bạn đã trở thành Trưởng nhóm',
+      message: `Bạn vừa được chuyển giao quyền Trưởng nhóm "${group.name}".`,
+      entityType: 'group',
+      entityId: groupId,
+      actorId: currentUserId,
+      link: `/dashboard/groups/${groupId}`,
+    });
+
+    return {
+      message: `Đã chuyển quyền Trưởng nhóm cho ${newOwnerMembership.username || newOwnerId}`,
+      groupId,
+      previousOwnerId: currentUserId,
+      newOwnerId,
+    };
+  }
+
+  /**
    * Tạo link mời vào nhóm (chỉ owner)
    */
   async generateInviteLink(userId: string, groupId: string) {
