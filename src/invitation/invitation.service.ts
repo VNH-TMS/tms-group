@@ -264,7 +264,15 @@ export class InvitationService {
     });
 
     if (existingMember) {
-      // Mark invitation as accepted but don't create duplicate member
+      // Clean any previous historical accepted row so uq_active_invitation never throws P2002
+      await this.prisma.groupInvitation.deleteMany({
+        where: {
+          groupId: invitation.groupId,
+          inviteeId: invitation.inviteeId,
+          status: 'accepted',
+          id: { not: invitationId },
+        },
+      });
       await this.prisma.groupInvitation.update({
         where: { id: invitationId },
         data: { status: 'accepted', respondedAt: new Date() },
@@ -274,6 +282,15 @@ export class InvitationService {
 
     // 6. Use transaction: update invitation + create member
     const result = await this.prisma.$transaction(async (tx: PrismaClient) => {
+      // Remove any previous historical accepted row so uq_active_invitation (group_id, invitee_id, status) never conflicts
+      await tx.groupInvitation.deleteMany({
+        where: {
+          groupId: invitation.groupId,
+          inviteeId: invitation.inviteeId,
+          status: 'accepted',
+          id: { not: invitationId },
+        },
+      });
       // Update invitation status
       await tx.groupInvitation.update({
         where: { id: invitationId },
