@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { EventPublisherService } from '../events/event-publisher.service.js';
 
 const NOTIFICATION_SERVICE_URL =
   process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3040';
@@ -9,7 +10,10 @@ const NOTIFICATION_SERVICE_URL =
 export class InvitationService {
   private readonly logger = new Logger(InvitationService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly eventPublisher: EventPublisherService,
+  ) {}
 
   // ============================================================
   // Notification Helper
@@ -304,6 +308,13 @@ export class InvitationService {
       return { invitation, member };
     });
 
+    // Publish member added event after transaction commits
+    await this.eventPublisher.publishMemberAdded(
+      invitation.groupId,
+      invitation.inviteeId,
+      invitation.inviterId,
+    );
+
     // Send notification to inviter (group owner)
     await this.sendNotification({
       userId: invitation.inviterId,
@@ -470,6 +481,13 @@ export class InvitationService {
 
       return approvedInv;
     });
+
+    // Publish member added event after transaction commits
+    await this.eventPublisher.publishMemberAdded(
+      invitation.groupId,
+      invitation.inviteeId,
+      leaderId,
+    );
 
     // Notify staff about approval
     await this.sendNotification({

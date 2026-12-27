@@ -705,6 +705,7 @@ export class GroupService {
         where: { id: existing.id },
         data: { leftAt: null, role: 'staff', username: username },
       });
+      await this.eventPublisher.publishMemberAdded(groupId, userId, userId);
       return {
         message: 'Bạn đã tham gia lại nhóm thành công',
         groupName: group.name,
@@ -720,6 +721,8 @@ export class GroupService {
         role: 'staff',
       },
     });
+
+    await this.eventPublisher.publishMemberAdded(groupId, userId, userId);
 
     return {
       message: 'Bạn đã tham gia nhóm thành công',
@@ -878,6 +881,7 @@ export class GroupService {
         update: { leftAt: null, role: 'owner', username },
         create: { groupId: group.id, userId, username, role: 'owner' },
       });
+      await this.eventPublisher.publishMemberAdded(group.id, userId, userId);
       return {
         joined: true,
         message: 'Đã tham gia nhóm thành công',
@@ -915,6 +919,13 @@ export class GroupService {
           create: { groupId: group.id, userId, username, role: 'staff' },
         });
       });
+
+      // Publish member added event after transaction commits
+      await this.eventPublisher.publishMemberAdded(
+        group.id,
+        userId,
+        directInvitation.inviterId,
+      );
 
       await this.sendNotification({
         userId: group.ownerId,
@@ -1039,6 +1050,8 @@ export class GroupService {
         },
       });
 
+      await this.eventPublisher.publishMemberAdded(group.id, userId, userId);
+
       return {
         joined: true,
         message: 'Đã tham gia nhóm thành công',
@@ -1060,6 +1073,8 @@ export class GroupService {
           role: 'staff',
         },
       });
+
+      await this.eventPublisher.publishMemberAdded(group.id, userId, userId);
 
       return {
         joined: true,
