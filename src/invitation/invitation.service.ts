@@ -291,14 +291,17 @@ export class InvitationService {
           id: { not: invitationId },
         },
       });
-      // Update invitation status
-      await tx.groupInvitation.update({
-        where: { id: invitationId },
+      // Atomic conditional claim prevents race condition when user double-clicks accept
+      const claimed = await tx.groupInvitation.updateMany({
+        where: { id: invitationId, status: 'pending' },
         data: {
           status: 'accepted',
           respondedAt: new Date(),
         },
       });
+      if (claimed.count === 0) {
+        throw new BadRequestException('Invitation is already processed');
+      }
 
       // Create or reactivate group member (handles former members with leftAt !== null)
       const member = await tx.groupMember.upsert({
@@ -325,12 +328,18 @@ export class InvitationService {
       return { invitation, member };
     });
 
-    // Publish member added event after transaction commits
-    await this.eventPublisher.publishMemberAdded(
-      invitation.groupId,
-      invitation.inviteeId,
-      invitation.inviterId,
-    );
+    // Publish member added event after transaction commits (never fail HTTP response on transient Redis error)
+    try {
+      await this.eventPublisher.publishMemberAdded(
+        invitation.groupId,
+        invitation.inviteeId,
+        invitation.inviterId,
+      );
+    } catch (err) {
+      this.logger.warn(
+        `publishMemberAdded failed after acceptInvitation (${invitation.id}): ${err}`,
+      );
+    }
 
     // Send notification to inviter (group owner)
     await this.sendNotification({
@@ -499,12 +508,18 @@ export class InvitationService {
       return approvedInv;
     });
 
-    // Publish member added event after transaction commits
-    await this.eventPublisher.publishMemberAdded(
-      invitation.groupId,
-      invitation.inviteeId,
-      leaderId,
-    );
+    // Publish member added event after transaction commits (never fail HTTP response on transient Redis error)
+    try {
+      await this.eventPublisher.publishMemberAdded(
+        invitation.groupId,
+        invitation.inviteeId,
+        leaderId,
+      );
+    } catch (err) {
+      this.logger.warn(
+        `publishMemberAdded failed after approveInvitation (${invitation.id}): ${err}`,
+      );
+    }
 
     // Notify staff about approval
     await this.sendNotification({
