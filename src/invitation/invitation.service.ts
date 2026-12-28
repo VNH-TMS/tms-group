@@ -208,7 +208,7 @@ export class InvitationService {
 
     // The sender-facing list contains only active invitations. Accepted,
     // rejected, cancelled, and expired records are retained for audit but
-    // disappear from the leader's "Đã gửi" view.
+    // disappear from the leader's "Sent" view.
     const invitations = await this.prisma.groupInvitation.findMany({
       where: {
         groupId,

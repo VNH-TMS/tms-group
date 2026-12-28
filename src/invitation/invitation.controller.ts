@@ -59,8 +59,8 @@ export class InvitationController {
     // await this.notificationClient.createNotification({
     //   userId: body.inviteeId,
     //   triggerType: 'GROUP_INVITATION',
-    //   title: `${username} đã mời bạn vào nhóm`,
-    //   message: `${username} đã mời bạn tham gia nhóm "${invitation.groupName}"`,
+    //   title: `${username} invited you to join a group`,
+    //   message: `${username} invited you to join "${invitation.groupName}"`,
     //   link: '/dashboard/invitations',
     //   entityType: 'group',
     //   entityId: groupId,

@@ -68,7 +68,7 @@ export class GroupService {
   // ─────────────────────────────────────────
 
   /**
-   * Tạo nhóm mới + tự động thêm người tạo là owner
+   * Create a new group and automatically add the creator as owner
    */
   async createGroup(userId: string, dto: CreateGroupDto, username: string) {
     // Use transaction: create group + add creator as owner member
@@ -115,8 +115,8 @@ export class GroupService {
   }
 
   /**
-   * Lấy tất cả nhóm mà user thuộc về (sở hữu hoặc tham gia)
-   * Bỏ qua nhóm đã soft-delete và member đã rời
+   * Get all groups the user belongs to (owned or joined)
+   * Excludes soft-deleted groups and members who have left
    */
   async findAllGroups(userId: string) {
     const memberships = await this.prisma.groupMember.findMany({
@@ -155,7 +155,7 @@ export class GroupService {
   }
 
   /**
-   * Xem chi tiết 1 nhóm (phải là member)
+   * Get details for a single group (member only)
    */
   async findOneGroup(userId: string, groupId: string) {
     const group = await this.prisma.group.findUnique({
@@ -198,7 +198,7 @@ export class GroupService {
   }
 
   /**
-   * Cập nhật tên/mô tả nhóm (chỉ owner)
+   * Update group name/description (owner only)
    */
   async updateGroup(userId: string, groupId: string, dto: UpdateGroupDto) {
     await this.validateOwner(userId, groupId);
@@ -215,7 +215,7 @@ export class GroupService {
   }
 
   /**
-   * Soft-delete nhóm (chỉ owner)
+   * Soft-delete group (owner only)
    */
   async softDeleteGroup(userId: string, groupId: string) {
     await this.validateOwner(userId, groupId);
@@ -233,7 +233,7 @@ export class GroupService {
   // ─────────────────────────────────────────
 
   /**
-   * Thêm thành viên vào nhóm (chỉ owner)
+   * Add member to group (owner only)
    */
   async addMember(userId: string, groupId: string, dto: AddMemberDto) {
     await this.validateOwner(userId, groupId);
@@ -296,8 +296,8 @@ export class GroupService {
   }
 
   /**
-   * Xóa thành viên khỏi nhóm (owner xóa staff, hoặc staff tự rời)
-   * Set leftAt thay vì xóa hẳn record
+   * Remove member from group (owner removes staff, or staff leaves voluntarily)
+   * Sets leftAt instead of hard-deleting the record
    */
   async removeMember(
     currentUserId: string,
@@ -359,7 +359,7 @@ export class GroupService {
   }
 
   /**
-   * Chuyển quyền Trưởng nhóm (Owner) sang một thành viên đang hoạt động trong nhóm
+   * Transfer group ownership (Owner) to an active group member
    */
   async transferOwnership(
     currentUserId: string,
@@ -445,7 +445,7 @@ export class GroupService {
   }
 
   /**
-   * Tạo link mời vào nhóm (chỉ owner)
+   * Create group invite link (owner only)
    */
   async generateInviteLink(userId: string, groupId: string) {
     await this.validateOwner(userId, groupId);
@@ -470,7 +470,7 @@ export class GroupService {
   }
 
   /**
-   * Lấy danh sách thành viên đang active của nhóm (phải là member)
+   * Get active members list for a group (member only)
    */
   async findMembers(userId: string, groupId: string) {
     // Validate membership first
@@ -657,7 +657,7 @@ export class GroupService {
   // ─────────────────────────────────────────
 
   /**
-   * Validate rằng user là owner của group
+   * Validate that the user is the owner of the group
    */
   private async validateOwner(userId: string, groupId: string) {
     const group = await this.prisma.group.findUnique({
@@ -676,8 +676,8 @@ export class GroupService {
   }
 
   /**
-   * Self-join: user tự tham gia nhóm (qua invite link)
-   * Không cần owner approve
+   * Self-join: user joins a group directly via invite link
+   * Does not require owner approval
    */
   async joinGroup(userId: string, groupId: string, username: string) {
     const group = await this.prisma.group.findUnique({

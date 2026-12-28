@@ -40,7 +40,7 @@ export class GroupController {
   constructor(private readonly groupService: GroupService) {}
 
   /**
-   * Lấy userId từ header
+   * Extract userId from request header
    */
   private getUserId(userIdHeader: string | undefined): string {
     if (!userIdHeader) {
