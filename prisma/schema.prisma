@@ -1,0 +1,101 @@
+// ============================================================
+// TMS Group Service - Prisma Schema
+// Database: tms_group_db (PostgreSQL 16)
+// Description: Groups and membership management
+// ============================================================
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+/// Groups table - work groups with owner (leader) and staff members
+/// owner_id is a logical FK to tms-user service (validated via API)
+model Group {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @db.VarChar(255)
+  description String?
+  ownerId     String    @map("owner_id") @db.Uuid
+
+  // Invite link features
+  inviteLinkEnabled   Boolean   @default(false) @map("invite_link_enabled")
+  inviteLinkToken     String?   @unique @map("invite_link_token") @db.VarChar(64)
+  inviteLinkUpdatedAt DateTime? @map("invite_link_updated_at")
+
+  // Timestamps
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at") // Soft delete
+
+  // Relations
+  members     GroupMember[]
+  invitations GroupInvitation[]
+
+  @@index([ownerId], map: "idx_groups_owner_id")
+  @@index([createdAt(sort: Desc)], map: "idx_groups_created_at")
+  @@index([deletedAt], map: "idx_groups_deleted_at")
+  @@map("groups")
+}
+
+/// Group members - tracks who belongs to which group with role
+/// userId is a logical FK to tms-user service (validated via API)
+model GroupMember {
+  id       String    @id @default(uuid()) @db.Uuid
+  groupId  String    @map("group_id") @db.Uuid
+  userId   String    @map("user_id") @db.Uuid
+  username String?   @db.VarChar(255) // Keycloak username (cached for display)
+  role     String    @default("staff") @db.VarChar(50) // 'owner' | 'staff'
+  joinedAt DateTime  @default(now()) @map("joined_at")
+  leftAt   DateTime? @map("left_at") // NULL = active, timestamp = left/removed
+
+  // Relations
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId], map: "uq_group_members_group_user")
+  @@index([groupId], map: "idx_group_members_group_id")
+  @@index([userId], map: "idx_group_members_user_id")
+  @@index([role], map: "idx_group_members_role")
+  @@index([leftAt], map: "idx_group_members_left_at")
+  @@map("group_members")
+}
+
+/// Group invitations - tracks pending/accepted/rejected invitations
+/// inviterId, inviteeId are logical FKs to tms-user service
+model GroupInvitation {
+  id          String    @id @default(uuid()) @db.Uuid
+  groupId     String    @map("group_id") @db.Uuid
+  groupName   String    @map("group_name") @db.VarChar(255)
+  inviterId   String    @map("inviter_id") @db.Uuid
+  inviterName String    @map("inviter_name") @db.VarChar(255)
+  inviteeId   String    @map("invitee_id") @db.Uuid
+  inviteeName String    @map("invitee_name") @db.VarChar(255)
+
+  // Status: pending | pending_approval | approved | accepted | rejected | rejected_by_leader | expired
+  status      String    @default("pending") @db.VarChar(30)
+  message     String?   // optional invitation message
+
+  // Invite link features
+  invitationType   String   @default("direct") @map("invitation_type") @db.VarChar(20) // 'direct' | 'link'
+  requiresApproval Boolean  @default(false) @map("requires_approval")
+  approvedBy       String?  @map("approved_by") @db.Uuid
+  approvedAt       DateTime? @map("approved_at")
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  respondedAt DateTime? @map("responded_at")
+  expiresAt   DateTime  @map("expires_at") // 7 days from creation
+
+  // Relations
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, inviteeId, status], map: "uq_active_invitation")
+  @@index([inviteeId, status], map: "idx_invitations_invitee_status")
+  @@index([groupId], map: "idx_invitations_group")
+  @@index([groupId, status], map: "idx_invitations_pending_approval")
+  @@index([invitationType], map: "idx_invitations_type")
+  @@index([expiresAt], map: "idx_invitations_expires")
+  @@map("group_invitations")
+}
