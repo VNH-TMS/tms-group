@@ -11,14 +11,7 @@ Group, membership, invitation, and domain event publishing microservice for **VN
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    CL["tms-client / tms-admin"] -->|REST| GR["tms-group (:3020)\nNestJS + Prisma 7"]
-    GR --> DB[("PostgreSQL 16\ntms_group")]
-    GR -->|"Publish events"| RD["Redis 7 Pub/Sub"]
-    RD --> TA["tms-task"]
-    RD --> CH["tms-chat"]
-```
+![tms-group Animated Architecture Flow](./docs/architecture-flow.svg)
 
 ## Core Capabilities
 
